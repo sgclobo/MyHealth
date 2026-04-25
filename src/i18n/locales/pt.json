@@ -424,5 +424,69 @@
     "notFound": "Registo não encontrado.",
     "whatHappened": "O que aconteceu",
     "contextResponse": "Contexto & Resposta"
+  },
+  "about": {
+    "modalTitle": "Sobre",
+    "tabGuide": "Guia do Utilizador",
+    "tabAbout": "Sobre o Saude Diak",
+    "guideTitle": "Guia do Utilizador",
+    "guideIntro1": "Monitorizar a saúde com consistência é um hábito essencial, especialmente para pessoas com 40+ anos e para quem vive com diabetes, hipertensão ou outras condições crónicas.",
+    "guideIntro2": "O Saude Diak ajuda a passar de registos ocasionais para auto-monitorização regular baseada em dados.",
+    "guideRespTitle": "Uma Nova Responsabilidade em Saúde",
+    "guideResp1": "O paradigma da saúde mudou. Antes, a responsabilidade era muitas vezes deixada apenas para médicos e enfermeiros.",
+    "guideResp2": "Hoje, os profissionais orientam o tratamento, mas a responsabilidade diária é de cada pessoa.",
+    "guideHowTitle": "Como Usar o Saude Diak",
+    "guideBullets": [
+      "Configure primeiro o seu perfil para cálculos mais precisos.",
+      "Registe sinais vitais regularmente: pressão arterial, pulso, glicemia, peso, altura e cintura.",
+      "Adicione resultados laboratoriais após cada exame.",
+      "Acompanhe medicamentos, doses, vias, datas e estado ativo.",
+      "Registe eventos, sintomas, gatilhos, ações e resultados.",
+      "Crie lembretes para não falhar medicamentos e verificações."
+    ],
+    "guideTrendTitle": "Use Tendências, Não Apenas Um Valor",
+    "guideTrend": "Um único valor pode enganar. Tendências ao longo de dias e semanas são mais úteis para identificar progresso e sinais de alerta.",
+    "guideConsultTitle": "Prepare Melhores Consultas",
+    "guideConsult": "O Saude Diak não substitui profissionais de saúde. Ajuda a levar registos claros para consultas mais rápidas e precisas.",
+    "guideRoutineTitle": "Rotina Prática",
+    "guideRoutineBullets": [
+      "Meça em horários semelhantes todos os dias.",
+      "Escreva notas curtas quando houver valores fora do normal.",
+      "Revise tendências semanalmente.",
+      "Procure apoio profissional cedo quando os padrões piorarem."
+    ],
+    "guideCallout": "A sua saúde é a sua responsabilidade. O Saude Diak ajuda a agir com clareza e confiança.",
+    "aboutTitle": "Sobre o Saude Diak",
+    "aboutIntro1": "Bem-vindo ao Saude Diak, o seu companheiro pessoal para uma saúde melhor.",
+    "aboutIntro2": "Saude Diak significa Good Health em Tetum. A nossa missão é ajudar pessoas e famílias em Timor-Leste e além a monitorizar e melhorar a saúde com ferramentas digitais práticas.",
+    "missionTitle": "A Nossa Missão",
+    "missionBody": "Melhor saúde começa com consciência, consistência e ação. O Saude Diak ajuda a organizar os cuidados diários e a tomar decisões mais informadas.",
+    "featuresTitle": "O Que Pode Fazer na App",
+    "featureBullets": [
+      "Monitorizar sinais vitais: pressão arterial, pulso, glicemia, peso, altura e cintura.",
+      "Ver indicadores calculados como BMI, estimativa de BMR e relação cintura-altura.",
+      "Registar dados laboratoriais: colesterol, HbA1c, glicose em jejum, creatinina, ácido úrico e grupo sanguíneo.",
+      "Gerir medicamentos com dose, frequência, via, médico, datas e estado ativo/parado.",
+      "Registar eventos de saúde com gravidade, sintomas, gatilhos, ações e resultados.",
+      "Manter histórico médico, alergias e procedimentos num único local.",
+      "Definir lembretes para medicamentos, verificações e rotinas de seguimento.",
+      "Rever tendências e resumos ao longo do tempo.",
+      "Usar a app em Tetum, Inglês, Português e Indonésio."
+    ],
+    "audienceTitle": "Para Quem É",
+    "audienceBullets": [
+      "Pessoas com condições crónicas como diabetes e hipertensão.",
+      "Adultos 40+ focados em monitorização preventiva.",
+      "Cuidadores que acompanham familiares.",
+      "Qualquer pessoa que queira um registo pessoal de saúde organizado."
+    ],
+    "visionTitle": "A Nossa Visão",
+    "visionBody": "Queremos comunidades mais saudáveis, onde as pessoas atuam mais cedo com melhores dados pessoais e melhores conversas com profissionais de saúde.",
+    "developerTitle": "Informação do Desenvolvedor",
+    "developerName": "Desenvolvido por Timor Apps",
+    "developerPhone": "+670 7848 2777",
+    "developerEmail": "timordigitalnet@gmail.com",
+    "tagline": "A sua saúde. Os seus registos. O seu controlo.",
+    "signature": "Saude Diak - Saúde de forma prática."
   }
 }

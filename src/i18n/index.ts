@@ -27,7 +27,11 @@ export const SUPPORTED_LANGUAGES = [
 
 export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]["code"];
 
+// Fallback storage used when AsyncStorage native module is unavailable.
+let volatileLanguage: LanguageCode | null = null;
+
 export async function getStoredLanguage(): Promise<LanguageCode> {
+  if (volatileLanguage) return volatileLanguage;
   try {
     const stored = await AsyncStorage.getItem(LANGUAGE_KEY);
     if (stored && SUPPORTED_LANGUAGES.some((l) => l.code === stored)) {
@@ -40,7 +44,13 @@ export async function getStoredLanguage(): Promise<LanguageCode> {
 }
 
 export async function storeLanguage(code: LanguageCode): Promise<void> {
-  await AsyncStorage.setItem(LANGUAGE_KEY, code);
+  volatileLanguage = code;
+  try {
+    await AsyncStorage.setItem(LANGUAGE_KEY, code);
+  } catch {
+    // In some preview/dev environments AsyncStorage native module is unavailable.
+    // Keep language in-memory so the app still works without crashing.
+  }
 }
 
 i18n.use(initReactI18next).init({

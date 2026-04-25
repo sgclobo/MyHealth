@@ -1,10 +1,12 @@
 {
   "expo": {
-    "name": "MyHealth",
+    "name": "Saúde Diak",
     "slug": "MyHealth",
     "version": "1.0.0",
+    "description": "Saúde Diak helps you track medicines, reminders, vitals, labs, and medical history in one place.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
+    "backgroundColor": "#E6F4FE",
     "scheme": "myhealth",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -23,7 +25,10 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Saúde Diak",
+      "shortName": "Saúde Diak",
+      "themeColor": "#009688"
     },
     "plugins": [
       "expo-router",

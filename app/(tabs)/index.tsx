@@ -174,6 +174,7 @@ export default function HomeScreen() {
         {/* Greeting */}
         <GreetingHeader
           name={profile?.name ?? undefined}
+          onAboutPress={() => router.push("/modals/about")}
           onProfilePress={() => router.push("/(tabs)/profile")}
         />
 

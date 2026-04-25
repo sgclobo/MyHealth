@@ -424,5 +424,69 @@
     "notFound": "Data tidak ditemukan.",
     "whatHappened": "Yang terjadi",
     "contextResponse": "Konteks & Respons"
+  },
+  "about": {
+    "modalTitle": "Tentang",
+    "tabGuide": "Panduan Pengguna",
+    "tabAbout": "Tentang Saude Diak",
+    "guideTitle": "Panduan Pengguna",
+    "guideIntro1": "Pemantauan kesehatan yang konsisten sangat penting, khususnya untuk usia 40+ serta orang dengan diabetes, hipertensi, atau kondisi kronis lainnya.",
+    "guideIntro2": "Saude Diak membantu Anda beralih dari catatan sesekali menjadi pemantauan mandiri yang rutin dan berbasis data.",
+    "guideRespTitle": "Tanggung Jawab Kesehatan yang Baru",
+    "guideResp1": "Paradigma layanan kesehatan telah berubah. Dulu, tanggung jawab kesehatan sering dianggap milik dokter dan perawat saja.",
+    "guideResp2": "Sekarang, tenaga kesehatan membimbing terapi, tetapi tanggung jawab harian ada pada setiap individu.",
+    "guideHowTitle": "Cara Menggunakan Saude Diak",
+    "guideBullets": [
+      "Lengkapi profil terlebih dahulu agar perhitungan lebih akurat.",
+      "Catat tanda vital secara rutin: tekanan darah, nadi, gula darah, berat, tinggi, dan lingkar pinggang.",
+      "Tambahkan hasil lab setiap selesai pemeriksaan.",
+      "Pantau obat, dosis, rute, tanggal, dan status aktif.",
+      "Catat kejadian, gejala, pemicu, tindakan, dan hasil.",
+      "Buat pengingat agar obat dan pengecekan tidak terlewat."
+    ],
+    "guideTrendTitle": "Lihat Tren, Bukan Satu Angka",
+    "guideTrend": "Satu nilai bisa menyesatkan. Tren mingguan lebih bermanfaat untuk melihat kemajuan dan tanda peringatan dini.",
+    "guideConsultTitle": "Siapkan Konsultasi Lebih Baik",
+    "guideConsult": "Saude Diak tidak menggantikan tenaga kesehatan. Aplikasi ini membantu Anda membawa catatan yang jelas agar konsultasi lebih cepat dan tepat.",
+    "guideRoutineTitle": "Rutinitas Praktis",
+    "guideRoutineBullets": [
+      "Ambil pengukuran di waktu yang relatif sama setiap hari.",
+      "Tulis catatan singkat saat nilai tidak biasa.",
+      "Tinjau tren setiap minggu.",
+      "Segera cari bantuan profesional bila pola memburuk."
+    ],
+    "guideCallout": "Kesehatan Anda adalah tanggung jawab Anda. Saude Diak membantu Anda bertindak dengan jelas dan percaya diri.",
+    "aboutTitle": "Tentang Saude Diak",
+    "aboutIntro1": "Selamat datang di Saude Diak, pendamping pribadi Anda untuk hidup lebih sehat.",
+    "aboutIntro2": "Saude Diak berarti Good Health dalam Tetum. Misi kami adalah membantu individu dan keluarga di Timor-Leste dan sekitarnya memantau serta meningkatkan kesehatan dengan alat digital yang praktis.",
+    "missionTitle": "Misi Kami",
+    "missionBody": "Kesehatan yang lebih baik dimulai dari kesadaran, konsistensi, dan tindakan. Saude Diak membantu pengguna mengatur perawatan harian dan mengambil keputusan yang lebih tepat.",
+    "featuresTitle": "Yang Bisa Anda Lakukan di Aplikasi",
+    "featureBullets": [
+      "Pantau tanda vital: tekanan darah, nadi, gula darah, berat, tinggi, dan lingkar pinggang.",
+      "Lihat indikator perhitungan seperti BMI, estimasi BMR, dan rasio pinggang-tinggi.",
+      "Catat data lab: panel kolesterol, HbA1c, glukosa puasa, kreatinin, asam urat, golongan darah.",
+      "Kelola obat dengan dosis, frekuensi, rute, dokter, tanggal mulai/selesai, dan status aktif/berhenti.",
+      "Catat kejadian kesehatan dengan tingkat keparahan, gejala, pemicu, tindakan, dan hasil.",
+      "Simpan riwayat medis, alergi, dan prosedur di satu tempat.",
+      "Atur pengingat untuk obat, pengecekan, lab, dan tindak lanjut.",
+      "Tinjau tren dan ringkasan secara berkala.",
+      "Gunakan aplikasi dalam Tetum, Inggris, Portugis, dan Indonesia."
+    ],
+    "audienceTitle": "Untuk Siapa",
+    "audienceBullets": [
+      "Orang yang mengelola penyakit kronis seperti diabetes dan hipertensi.",
+      "Usia 40+ yang fokus pada pemantauan preventif.",
+      "Perawat keluarga atau pendamping pasien.",
+      "Siapa pun yang ingin catatan kesehatan pribadi yang rapi."
+    ],
+    "visionTitle": "Visi Kami",
+    "visionBody": "Kami membayangkan komunitas yang lebih sehat, di mana orang dapat bertindak lebih cepat dengan data pribadi yang lebih baik dan komunikasi yang lebih baik dengan tenaga kesehatan.",
+    "developerTitle": "Informasi Pengembang",
+    "developerName": "Dikembangkan oleh Timor Apps",
+    "developerPhone": "+670 7848 2777",
+    "developerEmail": "timordigitalnet@gmail.com",
+    "tagline": "Kesehatan Anda. Catatan Anda. Kendali Anda.",
+    "signature": "Saude Diak - Kesehatan yang praktis."
   }
 }

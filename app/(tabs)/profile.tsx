@@ -14,6 +14,7 @@ import { useProfile } from "@/src/hooks/useProfile";
 import type { BiologicalSex, UserProfileInput } from "@/src/types";
 import { calculateAge } from "@/src/utils/healthCalculations";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -38,7 +39,15 @@ const SEX_ICON: Record<BiologicalSex, keyof typeof Ionicons.glyphMap> = {
   other: "person-outline",
 };
 
+function formatDateOnlyLocal(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export default function ProfileScreen() {
+  const router = useRouter();
   const { profile, loading, save } = useProfile();
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -92,7 +101,7 @@ export default function ProfileScreen() {
     try {
       const input: UserProfileInput = {
         name: name.trim(),
-        date_of_birth: dob.toISOString().split("T")[0],
+        date_of_birth: formatDateOnlyLocal(dob),
         sex,
         height_cm: heightCm.trim() ? Number(heightCm) : null,
         weight_kg: weightKg.trim() ? Number(weightKg) : null,
@@ -128,21 +137,34 @@ export default function ProfileScreen() {
         >
           <View style={styles.header}>
             <Text style={styles.screenTitle}>{t("profile.title")}</Text>
-            {!editing && (
+            <View style={styles.headerActions}>
               <TouchableOpacity
-                style={styles.editBtn}
-                onPress={() => setEditing(true)}
+                style={styles.infoBtn}
+                onPress={() => router.push("/modals/about")}
+                hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
               >
                 <Ionicons
-                  name="create-outline"
-                  size={18}
+                  name="information-circle-outline"
+                  size={20}
                   color={Colors.primary}
                 />
-                <Text style={styles.editBtnText}>
-                  {t("profile.editProfile")}
-                </Text>
               </TouchableOpacity>
-            )}
+              {!editing && (
+                <TouchableOpacity
+                  style={styles.editBtn}
+                  onPress={() => setEditing(true)}
+                >
+                  <Ionicons
+                    name="create-outline"
+                    size={18}
+                    color={Colors.primary}
+                  />
+                  <Text style={styles.editBtnText}>
+                    {t("profile.editProfile")}
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
 
           {!editing && (
@@ -247,9 +269,6 @@ export default function ProfileScreen() {
                 </>
               ) : null}
 
-              <SectionTitle label={t("profile.setLanguage")} />
-              <LanguageSelector />
-
               {!profile.date_of_birth ? (
                 <View style={styles.emptyPrompt}>
                   <Ionicons
@@ -272,6 +291,13 @@ export default function ProfileScreen() {
               ) : null}
             </>
           )}
+
+          {!editing ? (
+            <>
+              <SectionTitle label={t("profile.setLanguage")} />
+              <LanguageSelector />
+            </>
+          ) : null}
 
           {editing ? (
             <>
@@ -347,7 +373,6 @@ export default function ProfileScreen() {
 
               <SectionTitle label={t("profile.notesSection")} />
               <Input
-                label={t("profile.notes")}
                 value={notes}
                 onChangeText={setNotes}
                 placeholder={t("profile.notesPlaceholder")}
@@ -418,10 +443,24 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: Spacing.base,
   },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+  },
   screenTitle: {
     fontSize: FontSize.xxl,
     fontWeight: "800",
     color: Colors.text,
+  },
+  infoBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.primaryLight,
+    ...Shadow.sm,
   },
   editBtn: {
     flexDirection: "row",

@@ -36,6 +36,7 @@ export function DatePickerField({
 }: DatePickerFieldProps) {
   const [show, setShow] = useState(false);
   const [tempDate, setTempDate] = useState(value);
+  const maximumDate = mode === "time" ? undefined : new Date();
 
   const displayValue =
     mode === "datetime"
@@ -58,6 +59,82 @@ export function DatePickerField({
     setShow(false);
   };
 
+  const openWebPicker = () => {
+    if (typeof window === "undefined") return;
+
+    const pad2 = (n: number) => String(n).padStart(2, "0");
+
+    const currentDate = `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(
+      value.getDate(),
+    )}`;
+    const currentTime = `${pad2(value.getHours())}:${pad2(value.getMinutes())}`;
+
+    const promptLabel =
+      mode === "date"
+        ? `${label ?? "Select date"} (YYYY-MM-DD)`
+        : mode === "time"
+          ? `${label ?? "Select time"} (HH:MM)`
+          : `${label ?? "Select date/time"} (YYYY-MM-DDTHH:MM)`;
+
+    const initialValue =
+      mode === "date"
+        ? currentDate
+        : mode === "time"
+          ? currentTime
+          : `${currentDate}T${currentTime}`;
+
+    const userInput = window.prompt(promptLabel, initialValue);
+    if (!userInput) return;
+
+    if (mode === "date") {
+      const selected = new Date(`${userInput}T12:00:00`);
+      if (Number.isNaN(selected.getTime())) return;
+      if (selected.getTime() > new Date().getTime()) return;
+      onChange(selected);
+      return;
+    }
+
+    if (mode === "time") {
+      const [hours, minutes] = userInput.split(":").map(Number);
+      if (
+        Number.isNaN(hours) ||
+        Number.isNaN(minutes) ||
+        hours < 0 ||
+        hours > 23 ||
+        minutes < 0 ||
+        minutes > 59
+      ) {
+        return;
+      }
+      const selected = new Date(value);
+      selected.setHours(hours, minutes, 0, 0);
+      onChange(selected);
+      return;
+    }
+
+    const selected = new Date(userInput);
+    if (Number.isNaN(selected.getTime())) return;
+    if (selected.getTime() > new Date().getTime()) return;
+    onChange(selected);
+  };
+
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.container}>
+        {label && <Text style={styles.label}>{label}</Text>}
+        <TouchableOpacity
+          style={[styles.input, !!error && styles.inputError]}
+          onPress={openWebPicker}
+        >
+          <Ionicons name="calendar-outline" size={16} color={Colors.primary} />
+          <Text style={styles.valueText}>{displayValue}</Text>
+          <Ionicons name="chevron-down" size={14} color={Colors.textMuted} />
+        </TouchableOpacity>
+        {error && <Text style={styles.error}>{error}</Text>}
+      </View>
+    );
+  }
+
   if (Platform.OS === "android") {
     return (
       <View style={styles.container}>
@@ -77,7 +154,7 @@ export function DatePickerField({
             mode={mode}
             display="default"
             onChange={handleChange}
-            maximumDate={new Date()}
+            maximumDate={maximumDate}
           />
         )}
       </View>
@@ -110,7 +187,7 @@ export function DatePickerField({
               mode={mode}
               display="spinner"
               onChange={handleChange}
-              maximumDate={new Date()}
+              maximumDate={maximumDate}
               style={styles.picker}
             />
             <View style={styles.pickerActions}>

@@ -9,9 +9,14 @@ import { getTimeOfDay } from "../../utils/dateUtils";
 interface GreetingHeaderProps {
   name?: string;
   onProfilePress?: () => void;
+  onAboutPress?: () => void;
 }
 
-export function GreetingHeader({ name, onProfilePress }: GreetingHeaderProps) {
+export function GreetingHeader({
+  name,
+  onProfilePress,
+  onAboutPress,
+}: GreetingHeaderProps) {
   const { i18n, t } = useTranslation();
   const timeOfDay = getTimeOfDay();
   const localeByLanguage: Record<string, string> = {
@@ -56,13 +61,29 @@ export function GreetingHeader({ name, onProfilePress }: GreetingHeaderProps) {
         <Text style={styles.name}>{name ?? t("home.dashboard")}</Text>
         <Text style={styles.date}>{today}</Text>
       </View>
-      <TouchableOpacity
-        style={styles.avatar}
-        onPress={onProfilePress}
-        activeOpacity={0.75}
-      >
-        <Ionicons name="person" size={22} color={Colors.primary} />
-      </TouchableOpacity>
+      <View style={styles.actions}>
+        {onAboutPress && (
+          <TouchableOpacity
+            style={styles.infoBtn}
+            onPress={onAboutPress}
+            activeOpacity={0.75}
+            hitSlop={{ top: 8, right: 8, bottom: 8, left: 8 }}
+          >
+            <Ionicons
+              name="information-circle-outline"
+              size={22}
+              color={Colors.primary}
+            />
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          style={styles.avatar}
+          onPress={onProfilePress}
+          activeOpacity={0.75}
+        >
+          <Ionicons name="person" size={22} color={Colors.primary} />
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -98,6 +119,20 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
     color: Colors.textMuted,
     marginTop: 2,
+  },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.sm,
+    marginTop: 4,
+  },
+  infoBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.full,
+    backgroundColor: Colors.primaryLight,
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatar: {
     width: 44,

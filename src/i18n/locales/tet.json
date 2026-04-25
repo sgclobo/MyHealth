@@ -424,5 +424,69 @@
     "notFound": "Rekorde la hetan.",
     "whatHappened": "Saida mak akontese",
     "contextResponse": "Kontestu no Resposta"
+  },
+  "about": {
+    "modalTitle": "Kona-ba",
+    "tabGuide": "Guia Uzuariu",
+    "tabAbout": "Kona-ba Saude Diak",
+    "guideTitle": "Guia Uzuariu",
+    "guideIntro1": "Monitoriza saude ho konsisténsia importante tebes ba ema idade 40 ba leten no ba ema ne'ebe moris ho diabetes, hipertensaun, ka kondisaun króniku seluk.",
+    "guideIntro2": "Saude Diak ajuda ita husik monitorizasaun dala ruma deit no muda ba monitorizasaun regular ne'ebe bazeia ba dadus.",
+    "guideRespTitle": "Responsabilidade Saude Foun",
+    "guideResp1": "Agora paradigma saude muda ona. Uluk, responsabilidade saude dala barak husik ba doutor no enfermeiru deit.",
+    "guideResp2": "Agora profisionál sira orienta tratamentu, maibe responsabilidade loroloron iha kada ema nia liman rasik.",
+    "guideHowTitle": "Oinsaa Uza Saude Diak",
+    "guideBullets": [
+      "Kompleta perfil uluk atu kalkulu sai presizu liu.",
+      "Rejista sinais vitais ho regular: presaun raan, pulsu, asukar raan, todan, altura, no sintura.",
+      "Aumenta rezultadu lab depois teste ida-idak.",
+      "Akompaña ai-moruk, doze, dalan, data, no estadu ativu.",
+      "Rejista eventu, sintoma, gatillu, asaun no rezultadu.",
+      "Halo lembrete atu la haluha ai-moruk no cekagem."
+    ],
+    "guideTrendTitle": "Haree Tendénsia, Laos Numeru Ida Deit",
+    "guideTrend": "Leitura ida deit bele halo sala. Tendénsia iha loron no semana ida-idak útil liu atu haree progresu no sinal avizu cedo.",
+    "guideConsultTitle": "Preparasaun Konsultasaun Diak Liu",
+    "guideConsult": "Saude Diak la troka profisionál sira saude. Aplikasaun ne'e ajuda ita lori rekordu klaru ba konsultasaun atu desizaun sai lalais no loos liu.",
+    "guideRoutineTitle": "Rotina Prátiku",
+    "guideRoutineBullets": [
+      "Halo medisaun iha oras hanesan loroloron.",
+      "Hakerek nota badak bainhira valor la normal.",
+      "Reviza tendénsia kada semana.",
+      "Buka ajuda profisionál cedo bainhira padraun piora."
+    ],
+    "guideCallout": "Ita nia saude mak ita nia responsabilidade. Saude Diak ajuda ita atua ho klaridade no konfiansa.",
+    "aboutTitle": "Kona-ba Saude Diak",
+    "aboutIntro1": "Bemvindu ba Saude Diak, ita nia kompaineiru pessoal ba saude diak liu.",
+    "aboutIntro2": "Saude Diak signifika Good Health iha Tetum. Nia misaun maka ajuda ema no familia iha Timor-Leste no fatin seluk monitoriza no hadia saude ho ferramenta dijital praktiku.",
+    "missionTitle": "Ami Nia Misaun",
+    "missionBody": "Saude diak hahu ho konsiénsia, konsisténsia, no asaun. Saude Diak ajuda organizasaun kuidadu loroloron no desizaun ne'ebe informadu liu.",
+    "featuresTitle": "Saida Deit Mak Bele Halo Iha App",
+    "featureBullets": [
+      "Monitoriza sinais vitais: presaun raan, pulsu, asukar raan, todan, altura, sintura.",
+      "Haree indikator kalkuladu hanesan BMI, estimativa BMR, no rasio sintura-altura.",
+      "Rejista dadus lab: panel kolesterol, HbA1c, glikose jejum, kreatinina, asidu uriku, grupu raan.",
+      "Jere ai-moruk ho doze, frekuensia, dalan, doutor, data hahu/remata, no estadu aktivu ka para.",
+      "Rejista eventu saude ho gravidade, sintoma, gatillu, asaun, no rezultadu.",
+      "Rai historia mediku, alergia, no prosedimentu iha fatin ida deit.",
+      "Defini lembrete ba ai-moruk, cekagem, lab, no rotina seguimentu.",
+      "Reviza tendénsia no sumáriu iha tempu naruk.",
+      "Uza app iha Tetum, Ingles, Portugues, no Indonesia."
+    ],
+    "audienceTitle": "Ba Se Mak Aplikavel",
+    "audienceBullets": [
+      "Ema ne'ebe jere kondisaun króniku hanesan diabetes no hipertensaun.",
+      "Ema boot 40+ ne'ebe fokus ba monitorizasaun preventiva.",
+      "Kuidador ne'ebe ajuda familia.",
+      "Ema hotu ne'ebe hakarak rekordu saude pessoal ne'ebe organizadu."
+    ],
+    "visionTitle": "Ami Nia Vizaun",
+    "visionBody": "Ami hakarak komunidade ida ne'ebe ema hotu bele atua cedo ho dadus pessoal diak liu no komunikasaun diak liu ho profisionál sira saude.",
+    "developerTitle": "Informasaun Dezenvolvedor",
+    "developerName": "Dezenvolve husi Timor Apps",
+    "developerPhone": "+670 7848 2777",
+    "developerEmail": "timordigitalnet@gmail.com",
+    "tagline": "Ita nia saude. Ita nia rekordu. Ita nia kontrolu.",
+    "signature": "Saude Diak - Saude ne'ebe praktiku."
   }
 }

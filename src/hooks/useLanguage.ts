@@ -16,7 +16,11 @@ export function useLanguage() {
 
   const changeLanguage = useCallback(async (code: LanguageCode) => {
     await i18n.changeLanguage(code);
-    await storeLanguage(code);
+    try {
+      await storeLanguage(code);
+    } catch {
+      // Do not block UI language switching if persistence is unavailable.
+    }
   }, []);
 
   const currentLanguageInfo =

@@ -432,5 +432,69 @@
     "notFound": "Record not found.",
     "whatHappened": "What happened",
     "contextResponse": "Context & Response"
+  },
+  "about": {
+    "modalTitle": "About",
+    "tabGuide": "User Guide",
+    "tabAbout": "About Saude Diak",
+    "guideTitle": "User Guide",
+    "guideIntro1": "Consistent health monitoring is one of the most important habits for adults 40+ and for people living with diabetes, hypertension, or other chronic conditions.",
+    "guideIntro2": "Saude Diak helps you move from occasional memory-based tracking to regular, data-driven self-monitoring.",
+    "guideRespTitle": "A New Health Responsibility",
+    "guideResp1": "Healthcare has shifted. In the past, health responsibility was often left only to doctors and nurses.",
+    "guideResp2": "Today, professionals guide treatment, but day-to-day responsibility belongs to each person. Your routines between clinic visits matter most.",
+    "guideHowTitle": "How To Use Saude Diak",
+    "guideBullets": [
+      "Set up your profile first for better calculations.",
+      "Log vital signs regularly: blood pressure, pulse, blood sugar, weight, height, and waist.",
+      "Add lab results after each test to keep long-term records.",
+      "Track medications, doses, routes, dates, and active status.",
+      "Log events, symptoms, triggers, actions, and outcomes.",
+      "Create reminders so medicines and checks are not missed."
+    ],
+    "guideTrendTitle": "Use Trends, Not Single Numbers",
+    "guideTrend": "One reading can mislead. Trends over days and weeks are more useful for spotting progress and early warning signs.",
+    "guideConsultTitle": "Prepare Better Consultations",
+    "guideConsult": "Saude Diak does not replace healthcare professionals. It helps you bring clear records so consultations are faster and more precise.",
+    "guideRoutineTitle": "Practical Routine",
+    "guideRoutineBullets": [
+      "Take readings at similar times each day.",
+      "Write short notes when values are unusual.",
+      "Review trends every week.",
+      "Seek professional help early when patterns worsen."
+    ],
+    "guideCallout": "Your health is your responsibility. Saude Diak helps you act with clarity and confidence.",
+    "aboutTitle": "About Saude Diak",
+    "aboutIntro1": "Welcome to Saude Diak, your personal companion for better health.",
+    "aboutIntro2": "Saude Diak means Good Health in Tetum. Our mission is to help people and families in Timor-Leste and beyond monitor, understand, and improve health with practical digital tools.",
+    "missionTitle": "Our Mission",
+    "missionBody": "Better health starts with awareness, consistency, and action. Saude Diak helps users organize daily care and make better informed decisions.",
+    "featuresTitle": "What You Can Do in the App",
+    "featureBullets": [
+      "Track vital signs: blood pressure, pulse, blood sugar, weight, height, waist.",
+      "See calculated indicators like BMI, BMR estimate, and waist-to-height ratio.",
+      "Record lab data: cholesterol panel, HbA1c, fasting glucose, creatinine, uric acid, blood group.",
+      "Manage medications with dose, frequency, route, doctor, start/end dates, and active or stopped status.",
+      "Log health events with severity, symptoms, triggers, actions, and outcomes.",
+      "Maintain medical history, allergies, and procedures in one place.",
+      "Set reminders for medicines, checks, labs, and follow-up routines.",
+      "Review trends and summaries over time.",
+      "Use the app in Tetum, English, Portuguese, and Indonesian."
+    ],
+    "audienceTitle": "Who It Is For",
+    "audienceBullets": [
+      "People managing chronic conditions such as diabetes and hypertension.",
+      "Adults 40+ focused on preventive monitoring.",
+      "Caregivers supporting family members.",
+      "Anyone who wants an organized personal health record."
+    ],
+    "visionTitle": "Our Vision",
+    "visionBody": "We envision healthier communities where people act earlier with better personal data and better conversations with health professionals.",
+    "developerTitle": "Developer Information",
+    "developerName": "Developed by Timor Apps",
+    "developerPhone": "+670 7848 2777",
+    "developerEmail": "timordigitalnet@gmail.com",
+    "tagline": "Your health. Your records. Your control.",
+    "signature": "Saude Diak - Health made practical."
   }
 }
