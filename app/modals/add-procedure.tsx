@@ -8,9 +8,11 @@ import { ModalHeader } from "@/src/components/common/ModalHeader";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useHistory } from "@/src/hooks/useHistory";
+import "@/src/i18n";
 import { ProcedureInput } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -24,6 +26,7 @@ import {
 export default function AddProcedureModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
   const isEdit = !!id;
   const { addProcedure, procedures } = useHistory();
 
@@ -48,7 +51,8 @@ export default function AddProcedureModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!procedureName.trim()) e.procedureName = "Procedure name is required";
+    if (!procedureName.trim())
+      e.procedureName = t("addProcedure.procedureRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -66,7 +70,7 @@ export default function AddProcedureModal() {
       await addProcedure(input);
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -78,55 +82,63 @@ export default function AddProcedureModal() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ModalHeader
-        title={isEdit ? "Edit Procedure" : "Add Procedure / Surgery"}
+        title={
+          isEdit ? t("addProcedure.titleEdit") : t("addProcedure.titleAdd")
+        }
       />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Procedure Details</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addProcedure.sectionDetails")}
+        </Text>
         <Input
-          label="Procedure / Surgery Name *"
+          label={t("addProcedure.procedureName") + " *"}
           value={procedureName}
           onChangeText={setProcedureName}
           placeholder="e.g. Appendectomy, Coronary angioplasty"
           error={errors.procedureName}
         />
         <Input
-          label="Facility / Hospital"
+          label={t("addProcedure.facility")}
           value={facility}
           onChangeText={setFacility}
           placeholder="e.g. City General Hospital"
         />
 
-        <Text style={styles.sectionLabel}>Date</Text>
+        <Text style={styles.sectionLabel}>{t("addProcedure.sectionDate")}</Text>
         <DatePickerField
-          label="Procedure Date"
+          label={t("addProcedure.procedureDate")}
           value={procedureDate}
           onChange={setProcedureDate}
           mode="date"
         />
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addProcedure.sectionNotes")}
+        </Text>
         <Input
-          label="Notes"
+          label={t("common.notes")}
           value={notes}
           onChangeText={setNotes}
-          placeholder="Surgeon, outcome, follow-up, complications"
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={4}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Add Procedure"}
+            title={
+              isEdit ? t("common.saveChanges") : t("addProcedure.addProcedure")
+            }
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

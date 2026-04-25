@@ -4,10 +4,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Colors } from "@/src/constants/colors";
 import { DATABASE_NAME, migrateDbIfNeeded } from "@/src/database/db";
+import "@/src/i18n";
+import i18n, { getStoredLanguage } from "@/src/i18n";
 import { Stack } from "expo-router";
 import { SQLiteProvider } from "expo-sqlite";
 import { StatusBar } from "expo-status-bar";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 function DbLoadingFallback() {
@@ -19,6 +21,14 @@ function DbLoadingFallback() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    getStoredLanguage().then((lang) => {
+      if (lang !== i18n.language) {
+        i18n.changeLanguage(lang);
+      }
+    });
+  }, []);
+
   return (
     <Suspense fallback={<DbLoadingFallback />}>
       <SQLiteProvider

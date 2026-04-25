@@ -8,9 +8,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useHistory } from "@/src/hooks/useHistory";
+import "@/src/i18n";
 import { AllergyInput, AllergySeverity } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -21,16 +23,17 @@ import {
     View,
 } from "react-native";
 
-const SEVERITY_OPTIONS: { label: string; value: AllergySeverity }[] = [
-  { label: "Mild", value: "mild" },
-  { label: "Moderate", value: "moderate" },
-  { label: "Severe", value: "severe" },
-  { label: "Anaphylactic", value: "anaphylactic" },
-];
-
 export default function AddAllergyModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
+
+  const SEVERITY_OPTIONS: { label: string; value: AllergySeverity }[] = [
+    { label: t("addAllergy.severityMild"), value: "mild" },
+    { label: t("addAllergy.severityModerate"), value: "moderate" },
+    { label: t("addAllergy.severitySevere"), value: "severe" },
+    { label: t("addAllergy.severityAnaphylactic"), value: "anaphylactic" },
+  ];
   const isEdit = !!id;
   const { addAllergy, allergies } = useHistory();
 
@@ -55,8 +58,8 @@ export default function AddAllergyModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!allergen.trim()) e.allergen = "Allergen is required";
-    if (!reaction.trim()) e.reaction = "Reaction description is required";
+    if (!allergen.trim()) e.allergen = t("addAllergy.allergenRequired");
+    if (!reaction.trim()) e.reaction = t("addAllergy.reactionRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -74,7 +77,7 @@ export default function AddAllergyModal() {
       await addAllergy(input);
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -85,22 +88,26 @@ export default function AddAllergyModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Allergy" : "Add Allergy"} />
+      <ModalHeader
+        title={isEdit ? t("addAllergy.titleEdit") : t("addAllergy.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Allergy Details</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addAllergy.sectionDetails")}
+        </Text>
         <Input
-          label="Allergen *"
+          label={t("addAllergy.allergen") + " *"}
           value={allergen}
           onChangeText={setAllergen}
           placeholder="e.g. Penicillin, Peanuts, Latex"
           error={errors.allergen}
         />
         <Input
-          label="Reaction *"
+          label={t("addAllergy.reaction") + " *"}
           value={reaction}
           onChangeText={setReaction}
           placeholder="e.g. Hives, difficulty breathing, anaphylaxis"
@@ -109,31 +116,33 @@ export default function AddAllergyModal() {
           error={errors.reaction}
         />
         <SelectField
-          label="Severity"
+          label={t("addAllergy.severity")}
           value={severity}
           options={SEVERITY_OPTIONS}
           onChange={(v) => setSeverity(v as AllergySeverity)}
         />
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>{t("addAllergy.sectionNotes")}</Text>
         <Input
           label="Notes"
           value={notes}
           onChangeText={setNotes}
-          placeholder="When discovered, cross-reactions, management plan"
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Add Allergy"}
+            title={
+              isEdit ? t("common.saveChanges") : t("addAllergy.addAllergy")
+            }
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

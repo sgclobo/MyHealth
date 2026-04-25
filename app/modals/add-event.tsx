@@ -9,9 +9,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useEvents } from "@/src/hooks/useEvents";
+import "@/src/i18n";
 import { EventSeverity, HealthEventInput } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -22,16 +24,17 @@ import {
     View,
 } from "react-native";
 
-const SEVERITY_OPTIONS: { label: string; value: EventSeverity }[] = [
-  { label: "Mild", value: "mild" },
-  { label: "Moderate", value: "moderate" },
-  { label: "Severe", value: "severe" },
-  { label: "Critical", value: "critical" },
-];
-
 export default function AddEventModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
+
+  const SEVERITY_OPTIONS: { label: string; value: EventSeverity }[] = [
+    { label: t("addEvent.severityMild"), value: "mild" },
+    { label: t("addEvent.severityModerate"), value: "moderate" },
+    { label: t("addEvent.severitySevere"), value: "severe" },
+    { label: t("addEvent.severityCritical"), value: "critical" },
+  ];
   const isEdit = !!id;
   const { events, add, update } = useEvents();
 
@@ -66,8 +69,9 @@ export default function AddEventModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!disturbanceType.trim()) e.disturbanceType = "Event type is required";
-    if (!symptoms.trim()) e.symptoms = "Symptoms are required";
+    if (!disturbanceType.trim())
+      e.disturbanceType = t("addEvent.eventTypeRequired");
+    if (!symptoms.trim()) e.symptoms = t("addEvent.symptomsRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -94,7 +98,7 @@ export default function AddEventModal() {
       }
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -105,13 +109,15 @@ export default function AddEventModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Event" : "Log Health Event"} />
+      <ModalHeader
+        title={isEdit ? t("addEvent.titleEdit") : t("addEvent.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>When</Text>
+        <Text style={styles.sectionLabel}>{t("addEvent.sectionWhen")}</Text>
         <DatePickerField
           label="Date & Time"
           value={eventDate}
@@ -119,16 +125,16 @@ export default function AddEventModal() {
           mode="datetime"
         />
 
-        <Text style={styles.sectionLabel}>Event Details</Text>
+        <Text style={styles.sectionLabel}>{t("addEvent.sectionDetails")}</Text>
         <Input
-          label="Event / Disturbance Type *"
+          label={t("addEvent.eventType") + " *"}
           value={disturbanceType}
           onChangeText={setDisturbanceType}
           placeholder="e.g. Hypertensive spike, Hypoglycemia, Chest pain"
           error={errors.disturbanceType}
         />
         <Input
-          label="Symptoms *"
+          label={t("addEvent.symptoms") + " *"}
           value={symptoms}
           onChangeText={setSymptoms}
           placeholder="Describe your symptoms"
@@ -137,21 +143,21 @@ export default function AddEventModal() {
           error={errors.symptoms}
         />
         <SelectField
-          label="Severity"
+          label={t("addEvent.severity")}
           value={severity}
           options={SEVERITY_OPTIONS}
           onChange={(v) => setSeverity(v as EventSeverity)}
         />
         <Input
-          label="Duration"
+          label={t("addEvent.duration")}
           value={duration}
           onChangeText={setDuration}
           placeholder="e.g. 30 minutes, 2 hours"
         />
 
-        <Text style={styles.sectionLabel}>Context & Response</Text>
+        <Text style={styles.sectionLabel}>{t("addEvent.sectionContext")}</Text>
         <Input
-          label="Possible Trigger"
+          label={t("addEvent.trigger")}
           value={trigger}
           onChangeText={setTrigger}
           placeholder="e.g. Skipped medication, physical exertion"
@@ -159,7 +165,7 @@ export default function AddEventModal() {
           numberOfLines={2}
         />
         <Input
-          label="Action Taken"
+          label={t("addEvent.actionTaken")}
           value={actionTaken}
           onChangeText={setActionTaken}
           placeholder="e.g. Took rescue medication, rested"
@@ -167,31 +173,31 @@ export default function AddEventModal() {
           numberOfLines={2}
         />
         <Input
-          label="Outcome"
+          label={t("addEvent.outcome")}
           value={outcome}
           onChangeText={setOutcome}
           placeholder="e.g. Resolved in 1 hour, ER visit required"
         />
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>{t("addEvent.sectionNotes")}</Text>
         <Input
           label="Notes"
           value={notes}
           onChangeText={setNotes}
-          placeholder="Any additional observations"
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Log Event"}
+            title={isEdit ? t("common.saveChanges") : t("addEvent.logEvent")}
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

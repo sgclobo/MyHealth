@@ -60,7 +60,7 @@ export function VitalsCard({ vital, onPress, onDelete }: VitalsCardProps) {
             style={[styles.statBox, { backgroundColor: Colors.dangerLight }]}
           >
             <Text style={styles.statLabel}>Blood Pressure</Text>
-            <Text style={[styles.statValue, { color: Colors.dangerDark }]}>
+            <Text style={[styles.statValue, { color: Colors.danger }]}>
               {getBPString(vital.systolic, vital.diastolic)}
             </Text>
             <Text style={styles.statUnit}>mmHg</Text>

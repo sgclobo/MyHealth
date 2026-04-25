@@ -9,9 +9,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useLabs } from "@/src/hooks/useLabs";
+import "@/src/i18n";
 import { LabResultInput } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -29,6 +31,7 @@ const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
 export default function AddLabModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
   const isEdit = !!id;
   const { labs, add, update } = useLabs();
 
@@ -68,14 +71,14 @@ export default function AddLabModal() {
   function validate() {
     const e: Record<string, string> = {};
     const num = (v: string) => v.trim() !== "" && isNaN(Number(v));
-    if (num(totalCholesterol)) e.totalCholesterol = "Must be a number";
-    if (num(hdl)) e.hdl = "Must be a number";
-    if (num(ldl)) e.ldl = "Must be a number";
-    if (num(triglycerides)) e.triglycerides = "Must be a number";
-    if (num(hba1c)) e.hba1c = "Must be a number";
-    if (num(fastingGlucose)) e.fastingGlucose = "Must be a number";
-    if (num(creatinine)) e.creatinine = "Must be a number";
-    if (num(uricAcid)) e.uricAcid = "Must be a number";
+    if (num(totalCholesterol)) e.totalCholesterol = t("common.mustBeNumber");
+    if (num(hdl)) e.hdl = t("common.mustBeNumber");
+    if (num(ldl)) e.ldl = t("common.mustBeNumber");
+    if (num(triglycerides)) e.triglycerides = t("common.mustBeNumber");
+    if (num(hba1c)) e.hba1c = t("common.mustBeNumber");
+    if (num(fastingGlucose)) e.fastingGlucose = t("common.mustBeNumber");
+    if (num(creatinine)) e.creatinine = t("common.mustBeNumber");
+    if (num(uricAcid)) e.uricAcid = t("common.mustBeNumber");
 
     const hasAny =
       totalCholesterol ||
@@ -87,7 +90,7 @@ export default function AddLabModal() {
       bloodGroup ||
       creatinine ||
       uricAcid;
-    if (!hasAny) e.general = "Enter at least one result.";
+    if (!hasAny) e.general = t("addLab.enterAtLeastOne");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -118,7 +121,7 @@ export default function AddLabModal() {
       }
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -129,7 +132,9 @@ export default function AddLabModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Lab Results" : "Log Lab Results"} />
+      <ModalHeader
+        title={isEdit ? t("addLab.titleEdit") : t("addLab.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -139,7 +144,7 @@ export default function AddLabModal() {
           <Text style={styles.errorBanner}>{errors.general}</Text>
         ) : null}
 
-        <Text style={styles.sectionLabel}>Test Date</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionTestDate")}</Text>
         <DatePickerField
           label="Test Date"
           value={testDate}
@@ -147,11 +152,11 @@ export default function AddLabModal() {
           mode="date"
         />
 
-        <Text style={styles.sectionLabel}>Lipid Panel</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionLipid")}</Text>
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="Total Cholesterol"
+              label={t("addLab.totalCholesterol")}
               value={totalCholesterol}
               onChangeText={setTotalCholesterol}
               keyboardType="decimal-pad"
@@ -162,7 +167,7 @@ export default function AddLabModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="HDL"
+              label={t("addLab.hdl")}
               value={hdl}
               onChangeText={setHdl}
               keyboardType="decimal-pad"
@@ -175,7 +180,7 @@ export default function AddLabModal() {
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="LDL"
+              label={t("addLab.ldl")}
               value={ldl}
               onChangeText={setLdl}
               keyboardType="decimal-pad"
@@ -186,7 +191,7 @@ export default function AddLabModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Triglycerides"
+              label={t("addLab.triglycerides")}
               value={triglycerides}
               onChangeText={setTriglycerides}
               keyboardType="decimal-pad"
@@ -197,11 +202,11 @@ export default function AddLabModal() {
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Blood Sugar</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionBloodSugar")}</Text>
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="HbA1c"
+              label={t("addLab.hba1c")}
               value={hba1c}
               onChangeText={setHba1c}
               keyboardType="decimal-pad"
@@ -212,7 +217,7 @@ export default function AddLabModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Fasting Glucose"
+              label={t("addLab.fastingGlucose")}
               value={fastingGlucose}
               onChangeText={setFastingGlucose}
               keyboardType="decimal-pad"
@@ -223,11 +228,11 @@ export default function AddLabModal() {
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Kidney & Other</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionKidney")}</Text>
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="Creatinine"
+              label={t("addLab.creatinine")}
               value={creatinine}
               onChangeText={setCreatinine}
               keyboardType="decimal-pad"
@@ -238,7 +243,7 @@ export default function AddLabModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Uric Acid"
+              label={t("addLab.uricAcid")}
               value={uricAcid}
               onChangeText={setUricAcid}
               keyboardType="decimal-pad"
@@ -249,34 +254,34 @@ export default function AddLabModal() {
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Blood Group</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionBloodGroup")}</Text>
         <SelectField
-          label="Blood Group"
+          label={t("addLab.bloodGroup")}
           value={bloodGroup}
           options={BLOOD_GROUPS}
           onChange={setBloodGroup}
           placeholder="Select blood group"
         />
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>{t("addLab.sectionNotes")}</Text>
         <Input
           label="Notes"
           value={notes}
           onChangeText={setNotes}
-          placeholder="Lab facility, fasting status, etc."
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Log Results"}
+            title={isEdit ? t("common.saveChanges") : t("addLab.logResults")}
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

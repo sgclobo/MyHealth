@@ -6,6 +6,7 @@ import { ModalHeader } from "@/src/components/common/ModalHeader";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Radius, Shadow, Spacing } from "@/src/constants/theme";
 import { useVitals } from "@/src/hooks/useVitals";
+import "@/src/i18n";
 import { formatDateTime } from "@/src/utils/dateUtils";
 import {
     calculateBMI,
@@ -22,6 +23,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     ScrollView,
@@ -76,32 +78,42 @@ const rowStyles = StyleSheet.create({
   },
 });
 
-// ── category color maps ───────────────────────────────────────────────────────
-const bmiColors: Record<string, string> = {
-  underweight: Colors.bpElevated,
-  normal: Colors.bmiNormal,
-  overweight: Colors.bmiOverweight,
-  obese: Colors.bmiObese,
+// ── category color maps (using BadgeColor named values) ───────────────────────
+type BadgeColorValue =
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral"
+  | "purple";
+
+const bmiColors: Record<string, BadgeColorValue> = {
+  underweight: "info",
+  normal: "success",
+  overweight: "warning",
+  obese: "danger",
 };
 
-const bpColors: Record<string, string> = {
-  normal: Colors.bpNormal,
-  elevated: Colors.bpElevated,
-  high_1: Colors.bpHigh,
-  high_2: Colors.bpHigh,
-  crisis: Colors.danger,
+const bpColors: Record<string, BadgeColorValue> = {
+  normal: "success",
+  elevated: "warning",
+  high_1: "danger",
+  high_2: "danger",
+  crisis: "danger",
 };
 
-const glucoseColors: Record<string, string> = {
-  normal: Colors.glucoseNormal,
-  prediabetes: Colors.glucosePreDiabetes,
-  diabetes: Colors.glucoseDiabetes,
+const glucoseColors: Record<string, BadgeColorValue> = {
+  normal: "success",
+  prediabetes: "warning",
+  diabetes: "danger",
 };
 
 // ── screen ────────────────────────────────────────────────────────────────────
 export default function VitalsDetailModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
   const { vitals, remove } = useVitals();
 
   const item = vitals.find((v) => v.id === Number(id)) ?? null;
@@ -112,12 +124,12 @@ export default function VitalsDetailModal() {
 
   const handleDelete = useCallback(() => {
     Alert.alert(
-      "Delete Entry",
-      "Remove this vital signs record? This cannot be undone.",
+      t("vitalsDetail.deleteEntry"),
+      t("vitalsDetail.deleteConfirm"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("common.delete"),
           style: "destructive",
           onPress: async () => {
             await remove(Number(id));
@@ -131,9 +143,9 @@ export default function VitalsDetailModal() {
   if (!item) {
     return (
       <View style={styles.flex}>
-        <ModalHeader title="Vital Signs" />
+        <ModalHeader title={t("vitalsDetail.title")} />
         <View style={styles.notFound}>
-          <Text style={styles.notFoundText}>Record not found.</Text>
+          <Text style={styles.notFoundText}>{t("vitalsDetail.notFound")}</Text>
         </View>
       </View>
     );
@@ -168,7 +180,7 @@ export default function VitalsDetailModal() {
 
   return (
     <View style={styles.flex}>
-      <ModalHeader title="Vital Signs" right={editButton} />
+      <ModalHeader title={t("vitalsDetail.title")} right={editButton} />
       <ScrollView contentContainerStyle={styles.content}>
         {/* Date */}
         <View style={styles.dateRow}>
@@ -182,17 +194,25 @@ export default function VitalsDetailModal() {
 
         {/* Body composition */}
         {(item.height || item.weight || item.waist_circumference) && (
-          <Section title="Body Composition">
-            <Row label="Height" value={item.height} unit="cm" />
-            <Row label="Weight" value={item.weight} unit="kg" />
+          <Section title={t("vitalsDetail.bodyCompositionSection")}>
             <Row
-              label="Waist Circumference"
+              label={t("vitalsDetail.height")}
+              value={item.height}
+              unit="cm"
+            />
+            <Row
+              label={t("vitalsDetail.weight")}
+              value={item.weight}
+              unit="kg"
+            />
+            <Row
+              label={t("vitalsDetail.waist")}
               value={item.waist_circumference}
               unit="cm"
             />
             {bmi && (
               <View style={rowStyles.container}>
-                <Text style={rowStyles.label}>BMI</Text>
+                <Text style={rowStyles.label}>{t("vitalsDetail.bmi")}</Text>
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                 >
@@ -208,11 +228,15 @@ export default function VitalsDetailModal() {
               </View>
             )}
             {item.bmr && (
-              <Row label="Est. BMR" value={item.bmr} unit="kcal/day" />
+              <Row
+                label={t("vitalsDetail.estBMR")}
+                value={item.bmr}
+                unit="kcal/day"
+              />
             )}
             {item.weight_to_height_ratio != null && (
               <View style={rowStyles.container}>
-                <Text style={rowStyles.label}>Weight / Height</Text>
+                <Text style={rowStyles.label}>{t("vitalsDetail.whr")}</Text>
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                 >
@@ -238,7 +262,7 @@ export default function VitalsDetailModal() {
             )}
             {item.waist_to_height_ratio && (
               <View style={rowStyles.container}>
-                <Text style={rowStyles.label}>Waist-to-Height Ratio</Text>
+                <Text style={rowStyles.label}>{t("vitalsDetail.whtr")}</Text>
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                 >
@@ -256,10 +280,10 @@ export default function VitalsDetailModal() {
                       }
                       color={
                         whrStatus === "healthy"
-                          ? Colors.success
+                          ? "success"
                           : whrStatus === "increased_risk"
-                            ? Colors.warning
-                            : Colors.danger
+                            ? "warning"
+                            : "danger"
                       }
                       size="sm"
                     />
@@ -272,10 +296,12 @@ export default function VitalsDetailModal() {
 
         {/* Blood Pressure */}
         {(item.systolic || item.diastolic || item.pulse) && (
-          <Section title="Blood Pressure & Pulse">
+          <Section title={t("vitalsDetail.bloodPressurePulseSection")}>
             {item.systolic && item.diastolic && (
               <View style={rowStyles.container}>
-                <Text style={rowStyles.label}>Blood Pressure</Text>
+                <Text style={rowStyles.label}>
+                  {t("vitalsDetail.systolic")}
+                </Text>
                 <View
                   style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
                 >
@@ -293,15 +319,21 @@ export default function VitalsDetailModal() {
                 </View>
               </View>
             )}
-            <Row label="Pulse" value={item.pulse} unit="bpm" />
+            <Row
+              label={t("vitalsDetail.pulse")}
+              value={item.pulse}
+              unit="bpm"
+            />
           </Section>
         )}
 
         {/* Blood Sugar */}
         {item.blood_sugar && (
-          <Section title="Blood Sugar">
+          <Section title={t("vitalsDetail.bloodSugarSection")}>
             <View style={rowStyles.container}>
-              <Text style={rowStyles.label}>Fasting Blood Sugar</Text>
+              <Text style={rowStyles.label}>
+                {t("vitalsDetail.bloodSugar")}
+              </Text>
               <View
                 style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
               >
@@ -322,7 +354,7 @@ export default function VitalsDetailModal() {
 
         {/* Notes */}
         {item.notes && (
-          <Section title="Notes">
+          <Section title={t("common.notes")}>
             <Text style={styles.notesText}>{item.notes}</Text>
           </Section>
         )}
@@ -330,7 +362,7 @@ export default function VitalsDetailModal() {
         {/* Delete */}
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
           <Ionicons name="trash-outline" size={16} color={Colors.danger} />
-          <Text style={styles.deleteText}>Delete Entry</Text>
+          <Text style={styles.deleteText}>{t("vitalsDetail.deleteEntry")}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

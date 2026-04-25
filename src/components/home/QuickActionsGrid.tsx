@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Colors } from "../../constants/colors";
 import { FontSize, Radius, Spacing } from "../../constants/theme";
@@ -18,9 +19,10 @@ interface QuickActionsGridProps {
 }
 
 export function QuickActionsGrid({ actions }: QuickActionsGridProps) {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Quick Add</Text>
+      <Text style={styles.sectionTitle}>{t("home.quickAdd")}</Text>
       <View style={styles.grid}>
         {actions.map((action) => (
           <TouchableOpacity

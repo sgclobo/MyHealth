@@ -17,6 +17,7 @@ import { useVitals } from "@/src/hooks/useVitals";
 import { formatDate } from "@/src/utils/dateUtils";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     RefreshControl,
     ScrollView,
@@ -29,6 +30,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // ─── Vitals sub-screen ───────────────────────────────────────────────────────
 function VitalsSection() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { vitals, loading, refresh, remove } = useVitals();
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
 
@@ -68,7 +70,7 @@ function VitalsSection() {
         {/* Trend charts */}
         {weightData.length >= 2 && (
           <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Weight Trend</Text>
+            <Text style={styles.chartTitle}>{t("tracker.weightTrend")}</Text>
             <TrendChart
               data={weightData}
               color={Colors.chartGreen}
@@ -82,14 +84,14 @@ function VitalsSection() {
 
         {bpData.length >= 2 && (
           <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Blood Pressure Trend</Text>
+            <Text style={styles.chartTitle}>{t("tracker.bpTrend")}</Text>
             <BPChart data={bpData} width={300} height={90} />
           </Card>
         )}
 
         {glucoseData.length >= 2 && (
           <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Blood Sugar Trend</Text>
+            <Text style={styles.chartTitle}>{t("tracker.glucoseTrend")}</Text>
             <TrendChart
               data={glucoseData}
               color={Colors.chartBlue}
@@ -106,7 +108,7 @@ function VitalsSection() {
           .slice(0, 10)
           .reverse().length >= 2 && (
           <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>BMI Trend</Text>
+            <Text style={styles.chartTitle}>{t("home.bmi")} Trend</Text>
             <TrendChart
               data={vitals
                 .filter((v) => v.bmi)
@@ -122,13 +124,15 @@ function VitalsSection() {
         )}
 
         {/* Records */}
-        <Text style={styles.sectionLabel}>Records ({vitals.length})</Text>
+        <Text style={styles.sectionLabel}>
+          {t("tracker.vitals")} ({vitals.length})
+        </Text>
 
         {vitals.length === 0 ? (
           <EmptyState
             icon="pulse-outline"
-            title="No vitals recorded"
-            description="Tap + to add your first vitals measurement"
+            title={t("tracker.noVitals")}
+            description={t("tracker.addFirstVitals")}
           />
         ) : (
           vitals.map((v) => (
@@ -151,9 +155,9 @@ function VitalsSection() {
 
       <ConfirmDialog
         visible={deleteTarget !== null}
-        title="Delete Record"
-        message="Are you sure you want to delete this vitals record? This cannot be undone."
-        confirmLabel="Delete"
+        title={t("common.deleteConfirmTitle")}
+        message={t("vitalsDetail.deleteConfirm")}
+        confirmLabel={t("common.delete")}
         destructive
         onConfirm={async () => {
           if (deleteTarget !== null) {
@@ -170,6 +174,7 @@ function VitalsSection() {
 // ─── Lab sub-screen ───────────────────────────────────────────────────────────
 function LabSection() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { labs, loading, refresh, remove } = useLabs();
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
 
@@ -199,7 +204,9 @@ function LabSection() {
       >
         {cholTrend.length >= 2 && (
           <Card style={styles.chartCard}>
-            <Text style={styles.chartTitle}>Total Cholesterol Trend</Text>
+            <Text style={styles.chartTitle}>
+              {t("labDetail.totalCholesterol")} Trend
+            </Text>
             <TrendChart
               data={cholTrend}
               color={Colors.chartOrange}
@@ -211,13 +218,15 @@ function LabSection() {
           </Card>
         )}
 
-        <Text style={styles.sectionLabel}>Lab Results ({labs.length})</Text>
+        <Text style={styles.sectionLabel}>
+          {t("tracker.labs")} ({labs.length})
+        </Text>
 
         {labs.length === 0 ? (
           <EmptyState
             icon="flask-outline"
-            title="No lab results yet"
-            description="Add your lab test results to track trends over time"
+            title={t("tracker.noLabs")}
+            description={t("tracker.addFirstLabs")}
           />
         ) : (
           labs.map((lab) => (
@@ -243,9 +252,9 @@ function LabSection() {
 
       <ConfirmDialog
         visible={deleteTarget !== null}
-        title="Delete Lab Result"
-        message="Are you sure you want to delete this lab result? This cannot be undone."
-        confirmLabel="Delete"
+        title={t("common.deleteConfirmTitle")}
+        message={t("labDetail.deleteConfirm")}
+        confirmLabel={t("common.delete")}
         destructive
         onConfirm={async () => {
           if (deleteTarget !== null) {
@@ -261,14 +270,15 @@ function LabSection() {
 
 // ─── Main Tracker Screen ──────────────────────────────────────────────────────
 export default function TrackerScreen() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(0);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.screenTitle}>Tracker</Text>
+        <Text style={styles.screenTitle}>{t("tracker.title")}</Text>
         <SegmentedControl
-          options={["Vitals", "Laboratory"]}
+          options={[t("tracker.vitals"), t("tracker.labs")]}
           selectedIndex={activeTab}
           onChange={setActiveTab}
           style={styles.segmented}

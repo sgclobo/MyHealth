@@ -9,9 +9,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useReminders } from "@/src/hooks/useReminders";
+import "@/src/i18n";
 import { ReminderFrequency, ReminderInput, ReminderType } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -23,24 +25,25 @@ import {
     View,
 } from "react-native";
 
-const TYPE_OPTIONS: { label: string; value: ReminderType }[] = [
-  { label: "Medication", value: "medication" },
-  { label: "Lab / Blood Test", value: "lab" },
-  { label: "BP Check", value: "bp_check" },
-  { label: "Glucose Check", value: "glucose_check" },
-  { label: "General", value: "general" },
-];
-
-const FREQ_OPTIONS: { label: string; value: ReminderFrequency }[] = [
-  { label: "Once", value: "once" },
-  { label: "Daily", value: "daily" },
-  { label: "Weekly", value: "weekly" },
-  { label: "Monthly", value: "monthly" },
-];
-
 export default function AddReminderModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
+
+  const TYPE_OPTIONS: { label: string; value: ReminderType }[] = [
+    { label: t("addReminder.typeMedication"), value: "medication" },
+    { label: t("addReminder.typeLab"), value: "lab" },
+    { label: t("addReminder.typeBP"), value: "bp_check" },
+    { label: t("addReminder.typeGlucose"), value: "glucose_check" },
+    { label: t("addReminder.typeGeneral"), value: "general" },
+  ];
+
+  const FREQ_OPTIONS: { label: string; value: ReminderFrequency }[] = [
+    { label: t("addReminder.freqOnce"), value: "once" },
+    { label: t("addReminder.freqDaily"), value: "daily" },
+    { label: t("addReminder.freqWeekly"), value: "weekly" },
+    { label: t("addReminder.freqMonthly"), value: "monthly" },
+  ];
   const isEdit = !!id;
   const { reminders, add, update } = useReminders();
 
@@ -79,7 +82,7 @@ export default function AddReminderModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!title.trim()) e.title = "Title is required";
+    if (!title.trim()) e.title = t("addReminder.titleRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -108,7 +111,7 @@ export default function AddReminderModal() {
       }
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -119,22 +122,26 @@ export default function AddReminderModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Reminder" : "Add Reminder"} />
+      <ModalHeader
+        title={isEdit ? t("addReminder.titleEdit") : t("addReminder.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Reminder Details</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addReminder.sectionDetails")}
+        </Text>
         <Input
-          label="Title *"
+          label={t("addReminder.title") + " *"}
           value={title}
           onChangeText={setTitle}
           placeholder="e.g. Take Lisinopril, Morning BP check"
           error={errors.title}
         />
         <Input
-          label="Description"
+          label={t("addReminder.description")}
           value={description}
           onChangeText={setDescription}
           placeholder="Optional additional details"
@@ -142,34 +149,36 @@ export default function AddReminderModal() {
           numberOfLines={2}
         />
         <SelectField
-          label="Reminder Type"
+          label={t("addReminder.type")}
           value={reminderType}
           options={TYPE_OPTIONS}
           onChange={(v) => setReminderType(v as ReminderType)}
         />
         <SelectField
-          label="Frequency"
+          label={t("addReminder.frequency")}
           value={frequency}
           options={FREQ_OPTIONS}
           onChange={(v) => setFrequency(v as ReminderFrequency)}
         />
 
-        <Text style={styles.sectionLabel}>Schedule</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addReminder.sectionSchedule")}
+        </Text>
         <DatePickerField
-          label="Reminder Time"
+          label={t("addReminder.time")}
           value={timeDate}
           onChange={setTimeDate}
           mode="time"
         />
         <DatePickerField
-          label="Next Due Date"
+          label={t("addReminder.nextDue")}
           value={nextDue}
           onChange={setNextDue}
           mode="date"
         />
 
         <View style={styles.activeRow}>
-          <Text style={styles.activeLabel}>Active</Text>
+          <Text style={styles.activeLabel}>{t("addReminder.active")}</Text>
           <Switch
             value={isActive}
             onValueChange={setIsActive}
@@ -180,13 +189,15 @@ export default function AddReminderModal() {
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Add Reminder"}
+            title={
+              isEdit ? t("common.saveChanges") : t("addReminder.addReminder")
+            }
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

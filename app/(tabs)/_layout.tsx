@@ -3,8 +3,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Colors } from "@/src/constants/colors";
 import { FontSize } from "@/src/constants/theme";
+import "@/src/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { Platform, StyleSheet, View } from "react-native";
 
 type TabIconProps = {
@@ -22,6 +24,7 @@ function TabIcon({ name, focused, color }: TabIconProps) {
 }
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   return (
     <Tabs
       screenOptions={{
@@ -37,7 +40,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tabs.home"),
           tabBarIcon: ({ focused, color }) => (
             <TabIcon
               name={focused ? "home" : "home-outline"}
@@ -50,7 +53,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="tracker"
         options={{
-          title: "Tracker",
+          title: t("tabs.tracker"),
           tabBarIcon: ({ focused, color }) => (
             <TabIcon
               name={focused ? "pulse" : "pulse-outline"}
@@ -63,7 +66,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="medicines"
         options={{
-          title: "Medicines",
+          title: t("tabs.medicines"),
           tabBarIcon: ({ focused, color }) => (
             <TabIcon
               name={focused ? "medical" : "medical-outline"}
@@ -76,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: "History",
+          title: t("tabs.history"),
           tabBarIcon: ({ focused, color }) => (
             <TabIcon
               name={focused ? "time" : "time-outline"}
@@ -89,7 +92,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("tabs.profile"),
           tabBarIcon: ({ focused, color }) => (
             <TabIcon
               name={focused ? "person" : "person-outline"}

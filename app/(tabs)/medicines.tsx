@@ -13,17 +13,19 @@ import { FontSize, Spacing } from "@/src/constants/theme";
 import { useMedications } from "@/src/hooks/useMedications";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     RefreshControl,
     ScrollView,
     StyleSheet,
     Text,
-    View
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MedicinesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { medications, loading, refresh, toggleActive, remove } =
     useMedications();
   const [activeTab, setActiveTab] = useState(0); // 0=Active 1=Occasional 2=Past
@@ -44,16 +46,16 @@ export default function MedicinesScreen() {
 
   const emptyMessages = [
     {
-      title: "No chronic medications",
-      desc: "Add long-term or lifetime medications here",
+      title: t("medicines.noChronicMeds"),
+      desc: t("medicines.addChronicDesc"),
     },
     {
-      title: "No occasional medications",
-      desc: "Add as-needed (PRN) medications here",
+      title: t("medicines.noOccasionalMeds"),
+      desc: t("medicines.addOccasionalDesc"),
     },
     {
-      title: "No past medications",
-      desc: "Stopped medications will appear here",
+      title: t("medicines.noPastMeds"),
+      desc: t("medicines.addPastDesc"),
     },
   ];
 
@@ -64,22 +66,26 @@ export default function MedicinesScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text style={styles.screenTitle}>Medicines</Text>
+          <Text style={styles.screenTitle}>{t("medicines.title")}</Text>
           <View style={styles.countRow}>
             <Badge
-              label={`${chronic.length} chronic`}
+              label={`${chronic.length} ${t("medicines.chronic").toLowerCase()}`}
               color="purple"
               size="sm"
             />
             <Badge
-              label={`${occasional.length} PRN`}
+              label={`${occasional.length} ${t("medicines.prn")}`}
               color="warning"
               size="sm"
             />
           </View>
         </View>
         <SegmentedControl
-          options={["Chronic / Lifetime", "Occasional", "Past"]}
+          options={[
+            t("medicines.chronic"),
+            t("medicines.prn"),
+            t("medicines.past"),
+          ]}
           selectedIndex={activeTab}
           onChange={setActiveTab}
         />
@@ -128,9 +134,9 @@ export default function MedicinesScreen() {
 
       <ConfirmDialog
         visible={deleteTarget !== null}
-        title="Remove Medication"
-        message="Are you sure you want to remove this medication from your list?"
-        confirmLabel="Remove"
+        title={t("common.deleteConfirmTitle")}
+        message={t("medicineDetail.deleteConfirm")}
+        confirmLabel={t("common.delete")}
         destructive
         onConfirm={async () => {
           if (deleteTarget !== null) {

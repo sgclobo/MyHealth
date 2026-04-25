@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Colors } from "../../constants/colors";
 import { FontSize, Radius, Spacing } from "../../constants/theme";
@@ -11,12 +12,22 @@ interface GreetingHeaderProps {
 }
 
 export function GreetingHeader({ name, onProfilePress }: GreetingHeaderProps) {
+  const { i18n, t } = useTranslation();
   const timeOfDay = getTimeOfDay();
-  const today = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
+  const localeByLanguage: Record<string, string> = {
+    en: "en-GB",
+    tet: "pt-PT",
+    pt: "pt-PT",
+    id: "id-ID",
+  };
+  const today = new Date().toLocaleDateString(
+    localeByLanguage[i18n.language] ?? "en-GB",
+    {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    },
+  );
 
   const greetingIcon: Record<typeof timeOfDay, keyof typeof Ionicons.glyphMap> =
     {
@@ -34,9 +45,15 @@ export function GreetingHeader({ name, onProfilePress }: GreetingHeaderProps) {
             size={18}
             color={Colors.warning}
           />
-          <Text style={styles.greeting}>Good {timeOfDay}</Text>
+          <Text style={styles.greeting}>
+            {timeOfDay === "Morning"
+              ? t("greeting.morning")
+              : timeOfDay === "Afternoon"
+                ? t("greeting.afternoon")
+                : t("greeting.evening")}
+          </Text>
         </View>
-        <Text style={styles.name}>{name ?? "My Health Dashboard"}</Text>
+        <Text style={styles.name}>{name ?? t("home.dashboard")}</Text>
         <Text style={styles.date}>{today}</Text>
       </View>
       <TouchableOpacity

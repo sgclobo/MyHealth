@@ -9,9 +9,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useHistory } from "@/src/hooks/useHistory";
+import "@/src/i18n";
 import { ConditionStatus, MedicalHistoryInput } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -22,31 +24,50 @@ import {
     View,
 } from "react-native";
 
-const STATUS_OPTIONS: { label: string; value: ConditionStatus }[] = [
-  { label: "Active", value: "active" },
-  { label: "Chronic / Ongoing", value: "chronic" },
-  { label: "Managed / Controlled", value: "managed" },
-  { label: "Resolved", value: "resolved" },
-];
-
-const CATEGORY_OPTIONS = [
-  "Cardiovascular",
-  "Endocrine / Metabolic",
-  "Respiratory",
-  "Gastrointestinal",
-  "Neurological",
-  "Musculoskeletal",
-  "Mental Health",
-  "Renal / Urological",
-  "Dermatological",
-  "Infectious Disease",
-  "Oncology",
-  "Other",
-].map((v) => ({ label: v, value: v }));
-
 export default function AddMedicalHistoryModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
+
+  const STATUS_OPTIONS: { label: string; value: ConditionStatus }[] = [
+    { label: t("addMedicalHistory.statusActive"), value: "active" },
+    { label: t("addMedicalHistory.statusChronic"), value: "chronic" },
+    { label: t("addMedicalHistory.statusManaged"), value: "managed" },
+    { label: t("addMedicalHistory.statusResolved"), value: "resolved" },
+  ];
+
+  const CATEGORY_OPTIONS = [
+    {
+      label: t("addMedicalHistory.catCardiovascular"),
+      value: "Cardiovascular",
+    },
+    {
+      label: t("addMedicalHistory.catEndocrine"),
+      value: "Endocrine / Metabolic",
+    },
+    { label: t("addMedicalHistory.catRespiratory"), value: "Respiratory" },
+    {
+      label: t("addMedicalHistory.catGastrointestinal"),
+      value: "Gastrointestinal",
+    },
+    { label: t("addMedicalHistory.catNeurological"), value: "Neurological" },
+    {
+      label: t("addMedicalHistory.catMusculoskeletal"),
+      value: "Musculoskeletal",
+    },
+    { label: t("addMedicalHistory.catMentalHealth"), value: "Mental Health" },
+    { label: t("addMedicalHistory.catRenal"), value: "Renal / Urological" },
+    {
+      label: t("addMedicalHistory.catDermatological"),
+      value: "Dermatological",
+    },
+    {
+      label: t("addMedicalHistory.catInfectious"),
+      value: "Infectious Disease",
+    },
+    { label: t("addMedicalHistory.catOncology"), value: "Oncology" },
+    { label: t("addMedicalHistory.catOther"), value: "Other" },
+  ];
   const isEdit = !!id;
   const { addHistory, history } = useHistory();
 
@@ -83,7 +104,8 @@ export default function AddMedicalHistoryModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!conditionName.trim()) e.conditionName = "Condition name is required";
+    if (!conditionName.trim())
+      e.conditionName = t("addMedicalHistory.conditionRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -105,7 +127,7 @@ export default function AddMedicalHistoryModal() {
       await addHistory(input);
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -117,40 +139,50 @@ export default function AddMedicalHistoryModal() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ModalHeader
-        title={isEdit ? "Edit Condition" : "Add Medical Condition"}
+        title={
+          isEdit
+            ? t("addMedicalHistory.titleEdit")
+            : t("addMedicalHistory.titleAdd")
+        }
       />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Condition</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addMedicalHistory.sectionCondition")}
+        </Text>
         <Input
-          label="Condition Name *"
+          label={t("addMedicalHistory.conditionName") + " *"}
           value={conditionName}
           onChangeText={setConditionName}
           placeholder="e.g. Type 2 Diabetes, Hypertension"
           error={errors.conditionName}
         />
         <SelectField
-          label="Category"
+          label={t("addMedicalHistory.category")}
           value={category}
           options={CATEGORY_OPTIONS}
           onChange={setCategory}
           placeholder="Select category"
         />
         <SelectField
-          label="Status"
+          label={t("addMedicalHistory.status")}
           value={status}
           options={STATUS_OPTIONS}
           onChange={(v) => setStatus(v as ConditionStatus)}
         />
 
-        <Text style={styles.sectionLabel}>Dates</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addMedicalHistory.sectionDates")}
+        </Text>
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>Add onset date?</Text>
+          <Text style={styles.toggleLabel}>
+            {t("addMedicalHistory.addOnsetQuestion")}
+          </Text>
           <Button
-            title={hasOnset ? "Remove" : "Add"}
+            title={hasOnset ? t("common.remove") : t("common.add")}
             variant={hasOnset ? "outline" : "secondary"}
             onPress={() => setHasOnset(!hasOnset)}
             style={styles.toggleBtn}
@@ -158,7 +190,7 @@ export default function AddMedicalHistoryModal() {
         </View>
         {hasOnset && (
           <DatePickerField
-            label="Onset Date"
+            label={t("addMedicalHistory.onsetDate")}
             value={onsetDate}
             onChange={setOnsetDate}
             mode="date"
@@ -166,9 +198,11 @@ export default function AddMedicalHistoryModal() {
         )}
 
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>Add resolved date?</Text>
+          <Text style={styles.toggleLabel}>
+            {t("addMedicalHistory.addResolvedQuestion")}
+          </Text>
           <Button
-            title={hasResolved ? "Remove" : "Add"}
+            title={hasResolved ? t("common.remove") : t("common.add")}
             variant={hasResolved ? "outline" : "secondary"}
             onPress={() => setHasResolved(!hasResolved)}
             style={styles.toggleBtn}
@@ -176,32 +210,38 @@ export default function AddMedicalHistoryModal() {
         </View>
         {hasResolved && (
           <DatePickerField
-            label="Resolved Date"
+            label={t("addMedicalHistory.resolvedDate")}
             value={resolvedDate}
             onChange={setResolvedDate}
             mode="date"
           />
         )}
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addMedicalHistory.sectionNotes")}
+        </Text>
         <Input
-          label="Notes"
+          label={t("common.notes")}
           value={notes}
           onChangeText={setNotes}
-          placeholder="Treatment, medications, additional info"
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Add Condition"}
+            title={
+              isEdit
+                ? t("common.saveChanges")
+                : t("addMedicalHistory.addCondition")
+            }
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

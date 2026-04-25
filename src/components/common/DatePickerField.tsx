@@ -23,7 +23,7 @@ interface DatePickerFieldProps {
   label?: string;
   value: Date;
   onChange: (date: Date) => void;
-  mode?: "date" | "datetime";
+  mode?: "date" | "datetime" | "time";
   error?: string;
 }
 
@@ -40,7 +40,9 @@ export function DatePickerField({
   const displayValue =
     mode === "datetime"
       ? formatDateTime(value.toISOString())
-      : formatDate(value.toISOString());
+      : mode === "time"
+        ? value.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : formatDate(value.toISOString());
 
   const handleChange = (_: DateTimePickerEvent, selected?: Date) => {
     if (Platform.OS === "android") {

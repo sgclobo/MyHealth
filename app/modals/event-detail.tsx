@@ -6,10 +6,12 @@ import { ModalHeader } from "@/src/components/common/ModalHeader";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Radius, Shadow, Spacing } from "@/src/constants/theme";
 import { useEvents } from "@/src/hooks/useEvents";
+import "@/src/i18n";
 import { formatDateTime } from "@/src/utils/dateUtils";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     ScrollView,
@@ -19,6 +21,7 @@ import {
     View,
 } from "react-native";
 
+// Hex colors for borderLeftColor styling only
 const SEVERITY_COLORS: Record<string, string> = {
   mild: Colors.success,
   moderate: Colors.warning,
@@ -26,11 +29,21 @@ const SEVERITY_COLORS: Record<string, string> = {
   critical: "#7C3AED",
 };
 
-const SEVERITY_LABELS: Record<string, string> = {
-  mild: "Mild",
-  moderate: "Moderate",
-  severe: "Severe",
-  critical: "Critical",
+type BadgeColorValue =
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral"
+  | "purple";
+
+// Named badge colors for the Badge component
+const SEVERITY_BADGE_COLORS: Record<string, BadgeColorValue> = {
+  mild: "success",
+  moderate: "warning",
+  severe: "danger",
+  critical: "purple",
 };
 
 function Row({ label, value }: { label: string; value?: string | null }) {
@@ -96,6 +109,14 @@ export default function EventDetailModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { events, remove } = useEvents();
+  const { t } = useTranslation();
+
+  const SEVERITY_LABELS: Record<string, string> = {
+    mild: t("addEvent.severityMild"),
+    moderate: t("addEvent.severityModerate"),
+    severe: t("addEvent.severitySevere"),
+    critical: t("addEvent.severityCritical"),
+  };
 
   const item = events.find((e) => e.id === Number(id)) ?? null;
 
@@ -104,31 +125,29 @@ export default function EventDetailModal() {
   }, [id]);
 
   const handleDelete = useCallback(() => {
-    Alert.alert(
-      "Delete Event",
-      "Remove this health event? This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            await remove(Number(id));
-            router.back();
-          },
+    Alert.alert(t("eventDetail.deleteEvent"), t("eventDetail.deleteConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.delete"),
+        style: "destructive",
+        onPress: async () => {
+          await remove(Number(id));
+          router.back();
         },
-      ],
-    );
+      },
+    ]);
   }, [id]);
 
   if (!item) {
     return (
       <View style={styles.flex}>
-        <ModalHeader title="Health Event" />
+        <ModalHeader title={t("eventDetail.title")} />
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >
-          <Text style={{ color: Colors.textSecondary }}>Record not found.</Text>
+          <Text style={{ color: Colors.textSecondary }}>
+            {t("eventDetail.notFound")}
+          </Text>
         </View>
       </View>
     );
@@ -142,7 +161,7 @@ export default function EventDetailModal() {
 
   return (
     <View style={styles.flex}>
-      <ModalHeader title="Health Event" right={editBtn} />
+      <ModalHeader title={t("eventDetail.title")} right={editBtn} />
       <ScrollView contentContainerStyle={styles.content}>
         {/* Header card */}
         <View
@@ -155,7 +174,7 @@ export default function EventDetailModal() {
             <Text style={styles.eventType}>{item.disturbance_type}</Text>
             <Badge
               label={SEVERITY_LABELS[item.severity] ?? item.severity}
-              color={SEVERITY_COLORS[item.severity]}
+              color={SEVERITY_BADGE_COLORS[item.severity] ?? "neutral"}
             />
           </View>
           <View style={styles.dateRow}>
@@ -181,27 +200,33 @@ export default function EventDetailModal() {
           </View>
         </View>
 
-        <Section title="What happened">
-          <Row label="Symptoms" value={item.symptoms} />
+        <Section title={t("eventDetail.whatHappened")}>
+          <Row label={t("eventDetail.symptoms")} value={item.symptoms} />
         </Section>
 
         {(item.possible_trigger || item.action_taken || item.outcome) && (
-          <Section title="Context & Response">
-            <Row label="Possible Trigger" value={item.possible_trigger} />
-            <Row label="Action Taken" value={item.action_taken} />
-            <Row label="Outcome" value={item.outcome} />
+          <Section title={t("eventDetail.contextResponse")}>
+            <Row
+              label={t("eventDetail.trigger")}
+              value={item.possible_trigger}
+            />
+            <Row
+              label={t("eventDetail.actionTaken")}
+              value={item.action_taken}
+            />
+            <Row label={t("eventDetail.outcome")} value={item.outcome} />
           </Section>
         )}
 
         {item.notes && (
-          <Section title="Notes">
+          <Section title={t("common.notes")}>
             <Text style={styles.notesText}>{item.notes}</Text>
           </Section>
         )}
 
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
           <Ionicons name="trash-outline" size={16} color={Colors.danger} />
-          <Text style={styles.deleteText}>Delete Event</Text>
+          <Text style={styles.deleteText}>{t("eventDetail.deleteEvent")}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

@@ -9,6 +9,7 @@ import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useProfile } from "@/src/hooks/useProfile";
 import { useVitals } from "@/src/hooks/useVitals";
+import "@/src/i18n";
 import { VitalSignInput } from "@/src/types";
 import {
     calculateBMI,
@@ -18,6 +19,7 @@ import {
 } from "@/src/utils/healthCalculations";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -31,6 +33,7 @@ import {
 export default function AddVitalsModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
   const isEdit = !!id;
   const { vitals, add, update } = useVitals();
   const { profile } = useProfile();
@@ -71,13 +74,13 @@ export default function AddVitalsModal() {
     const e: Record<string, string> = {};
     const num = (v: string) => v.trim() !== "" && isNaN(Number(v));
     if (num(height)) e.height = "Must be a number";
-    if (num(weight)) e.weight = "Must be a number";
-    if (num(systolic)) e.systolic = "Must be a number";
-    if (num(diastolic)) e.diastolic = "Must be a number";
-    if (num(pulse)) e.pulse = "Must be a number";
-    if (num(bloodSugar)) e.bloodSugar = "Must be a number";
-    if (num(waist)) e.waist = "Must be a number";
-
+    if (num(height)) e.height = t("common.mustBeNumber");
+    if (num(weight)) e.weight = t("common.mustBeNumber");
+    if (num(systolic)) e.systolic = t("common.mustBeNumber");
+    if (num(diastolic)) e.diastolic = t("common.mustBeNumber");
+    if (num(pulse)) e.pulse = t("common.mustBeNumber");
+    if (num(bloodSugar)) e.bloodSugar = t("common.mustBeNumber");
+    if (num(waist)) e.waist = t("common.mustBeNumber");
     const hasAny =
       height.trim() ||
       weight.trim() ||
@@ -86,7 +89,7 @@ export default function AddVitalsModal() {
       pulse.trim() ||
       bloodSugar.trim() ||
       waist.trim();
-    if (!hasAny) e.general = "Enter at least one measurement.";
+    if (!hasAny) e.general = t("addVitals.enterAtLeastOne");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -133,7 +136,7 @@ export default function AddVitalsModal() {
       }
       router.back();
     } catch (err) {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -144,7 +147,9 @@ export default function AddVitalsModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Vitals" : "Log Vitals"} />
+      <ModalHeader
+        title={isEdit ? t("addVitals.titleEdit") : t("addVitals.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -154,7 +159,9 @@ export default function AddVitalsModal() {
           <Text style={styles.errorBanner}>{errors.general}</Text>
         ) : null}
 
-        <Text style={styles.sectionLabel}>Date & Time</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addVitals.sectionDateTime")}
+        </Text>
         <DatePickerField
           label="Date / Time"
           value={date}
@@ -162,11 +169,11 @@ export default function AddVitalsModal() {
           mode="datetime"
         />
 
-        <Text style={styles.sectionLabel}>Body Measurements</Text>
+        <Text style={styles.sectionLabel}>{t("addVitals.sectionBody")}</Text>
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="Height"
+              label={t("addVitals.height")}
               value={height}
               onChangeText={setHeight}
               keyboardType="decimal-pad"
@@ -177,7 +184,7 @@ export default function AddVitalsModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Weight"
+              label={t("addVitals.weight")}
               value={weight}
               onChangeText={setWeight}
               keyboardType="decimal-pad"
@@ -188,7 +195,7 @@ export default function AddVitalsModal() {
           </View>
         </View>
         <Input
-          label="Waist Circumference"
+          label={t("addVitals.waist")}
           value={waist}
           onChangeText={setWaist}
           keyboardType="decimal-pad"
@@ -197,11 +204,11 @@ export default function AddVitalsModal() {
           error={errors.waist}
         />
 
-        <Text style={styles.sectionLabel}>Blood Pressure & Pulse</Text>
+        <Text style={styles.sectionLabel}>{t("addVitals.sectionBP")}</Text>
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="Systolic"
+              label={t("addVitals.systolic")}
               value={systolic}
               onChangeText={setSystolic}
               keyboardType="number-pad"
@@ -212,7 +219,7 @@ export default function AddVitalsModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Diastolic"
+              label={t("addVitals.diastolic")}
               value={diastolic}
               onChangeText={setDiastolic}
               keyboardType="number-pad"
@@ -223,7 +230,7 @@ export default function AddVitalsModal() {
           </View>
         </View>
         <Input
-          label="Pulse"
+          label={t("addVitals.pulse")}
           value={pulse}
           onChangeText={setPulse}
           keyboardType="number-pad"
@@ -232,9 +239,11 @@ export default function AddVitalsModal() {
           error={errors.pulse}
         />
 
-        <Text style={styles.sectionLabel}>Blood Sugar</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addVitals.sectionBloodSugar")}
+        </Text>
         <Input
-          label="Fasting Blood Sugar"
+          label={t("addVitals.bloodSugar")}
           value={bloodSugar}
           onChangeText={setBloodSugar}
           keyboardType="decimal-pad"
@@ -243,25 +252,25 @@ export default function AddVitalsModal() {
           error={errors.bloodSugar}
         />
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>{t("addVitals.sectionNotes")}</Text>
         <Input
           label="Notes"
           value={notes}
           onChangeText={setNotes}
-          placeholder="Any additional notes…"
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Log Entry"}
+            title={isEdit ? t("common.saveChanges") : t("addVitals.logEntry")}
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

@@ -19,12 +19,14 @@ import { useMedications } from "@/src/hooks/useMedications";
 import { useProfile } from "@/src/hooks/useProfile";
 import { useReminders } from "@/src/hooks/useReminders";
 import { useVitals } from "@/src/hooks/useVitals";
+import "@/src/i18n";
 import type { HealthEvent } from "@/src/types";
 import { formatDate } from "@/src/utils/dateUtils";
 import { getBMICategory, getBPCategory } from "@/src/utils/healthCalculations";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
     RefreshControl,
     ScrollView,
@@ -74,6 +76,7 @@ function RecentEventCard({ event }: { event: HealthEvent }) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { profile } = useProfile();
   const {
     vitals,
@@ -112,7 +115,7 @@ export default function HomeScreen() {
   const quickActions = [
     {
       id: "vitals",
-      label: "Add Vitals",
+      label: t("home.addVitals"),
       icon: "pulse-outline" as const,
       color: Colors.primary,
       bgColor: Colors.primaryLight,
@@ -120,7 +123,7 @@ export default function HomeScreen() {
     },
     {
       id: "lab",
-      label: "Add Lab",
+      label: t("home.addLab"),
       icon: "flask-outline" as const,
       color: Colors.chartOrange,
       bgColor: Colors.warningLight,
@@ -128,7 +131,7 @@ export default function HomeScreen() {
     },
     {
       id: "medicine",
-      label: "Add Medicine",
+      label: t("home.addMedicine"),
       icon: "medical-outline" as const,
       color: Colors.accent,
       bgColor: Colors.accentLight,
@@ -136,7 +139,7 @@ export default function HomeScreen() {
     },
     {
       id: "event",
-      label: "Log Event",
+      label: t("home.logEvent"),
       icon: "warning-outline" as const,
       color: Colors.danger,
       bgColor: Colors.dangerLight,
@@ -191,12 +194,12 @@ export default function HomeScreen() {
               </Text>
               <Text style={styles.snapshotSub}>
                 {bmiCat === "normal"
-                  ? "✓ Normal"
+                  ? t("home.normal")
                   : bmiCat === "overweight"
-                    ? "↑ Overweight"
+                    ? t("home.overweight")
                     : bmiCat === "obese"
-                      ? "⚠ Obese"
-                      : "↓ Underweight"}
+                      ? t("home.obese")
+                      : t("home.underweight")}
               </Text>
             </View>
           )}
@@ -214,7 +217,10 @@ export default function HomeScreen() {
                 },
               ]}
             >
-              <Text style={styles.snapshotLabel}>Blood Pressure</Text>
+              {/*  */}
+              <Text style={styles.snapshotLabel}>
+                {t("home.bloodPressure")}
+              </Text>
               <Text
                 style={[
                   styles.snapshotValue,
@@ -239,11 +245,13 @@ export default function HomeScreen() {
               { backgroundColor: Colors.accentLight },
             ]}
           >
-            <Text style={styles.snapshotLabel}>Active Meds</Text>
+            <Text style={styles.snapshotLabel}>{t("tabs.medicines")}</Text>
             <Text style={[styles.snapshotValue, { color: Colors.accent }]}>
               {activeMeds.length}
             </Text>
-            <Text style={styles.snapshotSub}>medicines</Text>
+            <Text style={styles.snapshotSub}>
+              {t("tabs.medicines").toLowerCase()}
+            </Text>
           </View>
           <View
             style={[
@@ -251,11 +259,13 @@ export default function HomeScreen() {
               { backgroundColor: Colors.primaryLight },
             ]}
           >
-            <Text style={styles.snapshotLabel}>Events</Text>
+            <Text style={styles.snapshotLabel}>{t("history.events")}</Text>
             <Text style={[styles.snapshotValue, { color: Colors.primary }]}>
               {events.length}
             </Text>
-            <Text style={styles.snapshotSub}>logged</Text>
+            <Text style={styles.snapshotSub}>
+              {t("history.events").toLowerCase()}
+            </Text>
           </View>
         </View>
 
@@ -283,16 +293,14 @@ export default function HomeScreen() {
           />
         ) : (
           <Card style={styles.emptyCard} padding={Spacing.xl}>
-            <Text style={styles.emptyTitle}>No vitals recorded yet</Text>
-            <Text style={styles.emptyDesc}>
-              Tap "Add Vitals" to start tracking your health metrics.
-            </Text>
+            <Text style={styles.emptyTitle}>{t("tracker.noVitals")}</Text>
+            <Text style={styles.emptyDesc}>{t("tracker.addFirstVitals")}</Text>
             <TouchableOpacity
               style={styles.emptyBtn}
               onPress={() => router.push("/modals/add-vitals")}
             >
               <Ionicons name="add-circle" size={16} color={Colors.primary} />
-              <Text style={styles.emptyBtnText}>Record First Vitals</Text>
+              <Text style={styles.emptyBtnText}>{t("tracker.addVitals")}</Text>
             </TouchableOpacity>
           </Card>
         )}
@@ -314,7 +322,8 @@ export default function HomeScreen() {
         {/* Recent Events */}
         {events.length > 0 && (
           <Card style={styles.eventsCard}>
-            <Text style={styles.sectionTitle}>Recent Health Events</Text>
+            {/*  */}
+            <Text style={styles.sectionTitle}>{t("home.recentEvents")}</Text>
             {events.slice(0, 3).map((event) => (
               <RecentEventCard key={event.id} event={event} />
             ))}
@@ -322,7 +331,8 @@ export default function HomeScreen() {
               style={styles.viewAllBtn}
               onPress={() => router.push("/(tabs)/history")}
             >
-              <Text style={styles.viewAllText}>View all events</Text>
+              {/*  */}
+              <Text style={styles.viewAllText}>{t("home.viewAll")}</Text>
               <Ionicons
                 name="chevron-forward"
                 size={14}

@@ -9,9 +9,11 @@ import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Spacing } from "@/src/constants/theme";
 import { useMedications } from "@/src/hooks/useMedications";
+import "@/src/i18n";
 import { MedicationInput, MedicationRoute, MedicationType } from "@/src/types";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -22,24 +24,25 @@ import {
     View,
 } from "react-native";
 
-const ROUTE_OPTIONS: { label: string; value: MedicationRoute }[] = [
-  { label: "Oral (tablet / capsule)", value: "oral" },
-  { label: "Topical (cream / gel)", value: "topical" },
-  { label: "Injectable", value: "injectable" },
-  { label: "Inhaled", value: "inhaled" },
-  { label: "Sublingual", value: "sublingual" },
-  { label: "Other", value: "other" },
-];
-
-const TYPE_OPTIONS: { label: string; value: MedicationType }[] = [
-  { label: "Chronic / Long-term", value: "chronic" },
-  { label: "Lifetime", value: "lifetime" },
-  { label: "Occasional / As needed", value: "occasional" },
-];
-
 export default function AddMedicineModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { t } = useTranslation();
+
+  const ROUTE_OPTIONS: { label: string; value: MedicationRoute }[] = [
+    { label: t("addMedicine.routeOral"), value: "oral" },
+    { label: t("addMedicine.routeTopical"), value: "topical" },
+    { label: t("addMedicine.routeInjectable"), value: "injectable" },
+    { label: t("addMedicine.routeInhaled"), value: "inhaled" },
+    { label: t("addMedicine.routeSublingual"), value: "sublingual" },
+    { label: t("addMedicine.routeOther"), value: "other" },
+  ];
+
+  const TYPE_OPTIONS: { label: string; value: MedicationType }[] = [
+    { label: t("addMedicine.typeChronic"), value: "chronic" },
+    { label: t("addMedicine.typeLifetime"), value: "lifetime" },
+    { label: t("addMedicine.typeOccasional"), value: "occasional" },
+  ];
   const isEdit = !!id;
   const { medications, add, update } = useMedications();
 
@@ -80,9 +83,9 @@ export default function AddMedicineModal() {
 
   function validate() {
     const e: Record<string, string> = {};
-    if (!name.trim()) e.name = "Medication name is required";
-    if (!dose.trim()) e.dose = "Dose is required";
-    if (!frequency.trim()) e.frequency = "Frequency is required";
+    if (!name.trim()) e.name = t("addMedicine.nameRequired");
+    if (!dose.trim()) e.dose = t("addMedicine.doseRequired");
+    if (!frequency.trim()) e.frequency = t("addMedicine.frequencyRequired");
     setErrors(e);
     return Object.keys(e).length === 0;
   }
@@ -111,7 +114,7 @@ export default function AddMedicineModal() {
       }
       router.back();
     } catch {
-      Alert.alert("Error", "Could not save. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
@@ -122,15 +125,19 @@ export default function AddMedicineModal() {
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ModalHeader title={isEdit ? "Edit Medication" : "Add Medication"} />
+      <ModalHeader
+        title={isEdit ? t("addMedicine.titleEdit") : t("addMedicine.titleAdd")}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.sectionLabel}>Medication Details</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addMedicine.sectionDetails")}
+        </Text>
         <Input
-          label="Medication Name *"
+          label={t("addMedicine.name") + " *"}
           value={name}
           onChangeText={setName}
           placeholder="e.g. Lisinopril"
@@ -139,7 +146,7 @@ export default function AddMedicineModal() {
         <View style={styles.row}>
           <View style={styles.half}>
             <Input
-              label="Dose *"
+              label={t("addMedicine.dose") + " *"}
               value={dose}
               onChangeText={setDose}
               placeholder="e.g. 10 mg"
@@ -148,7 +155,7 @@ export default function AddMedicineModal() {
           </View>
           <View style={styles.half}>
             <Input
-              label="Frequency *"
+              label={t("addMedicine.frequency") + " *"}
               value={frequency}
               onChangeText={setFrequency}
               placeholder="e.g. Once daily"
@@ -157,44 +164,50 @@ export default function AddMedicineModal() {
           </View>
         </View>
         <SelectField
-          label="Route"
+          label={t("addMedicine.route")}
           value={route}
           options={ROUTE_OPTIONS}
           onChange={(v) => setRoute(v as MedicationRoute)}
         />
         <SelectField
-          label="Medication Type"
+          label={t("addMedicine.type")}
           value={medType}
           options={TYPE_OPTIONS}
           onChange={(v) => setMedType(v as MedicationType)}
         />
 
-        <Text style={styles.sectionLabel}>Purpose & Prescriber</Text>
+        <Text style={styles.sectionLabel}>
+          {t("addMedicine.sectionPurpose")}
+        </Text>
         <Input
-          label="Reason / Indication"
+          label={t("addMedicine.reason")}
           value={reason}
           onChangeText={setReason}
           placeholder="e.g. Hypertension management"
         />
         <Input
-          label="Prescribing Doctor"
+          label={t("addMedicine.doctor")}
           value={doctor}
           onChangeText={setDoctor}
           placeholder="e.g. Dr. Smith"
         />
 
-        <Text style={styles.sectionLabel}>Dates</Text>
+        <Text style={styles.sectionLabel}>{t("addMedicine.sectionDates")}</Text>
         <DatePickerField
-          label="Start Date"
+          label={t("addMedicine.startDate")}
           value={startDate}
           onChange={setStartDate}
           mode="date"
         />
 
         <View style={styles.endDateToggle}>
-          <Text style={styles.endDateLabel}>Has End / Stop Date?</Text>
+          <Text style={styles.endDateLabel}>{t("addMedicine.hasEndDate")}</Text>
           <Button
-            title={hasEndDate ? "Yes — remove" : "Add end date"}
+            title={
+              hasEndDate
+                ? t("addMedicine.removeEndDate")
+                : t("addMedicine.addEndDate")
+            }
             variant={hasEndDate ? "danger" : "outline"}
             onPress={() => {
               setHasEndDate(!hasEndDate);
@@ -205,32 +218,34 @@ export default function AddMedicineModal() {
         </View>
         {hasEndDate && (
           <DatePickerField
-            label="End Date"
+            label={t("addMedicine.endDate")}
             value={endDate ?? new Date()}
             onChange={(d) => setEndDate(d)}
             mode="date"
           />
         )}
 
-        <Text style={styles.sectionLabel}>Notes</Text>
+        <Text style={styles.sectionLabel}>{t("addMedicine.sectionNotes")}</Text>
         <Input
           label="Notes"
           value={notes}
           onChangeText={setNotes}
-          placeholder="Special instructions, side effects, etc."
+          placeholder={t("common.notes")}
           multiline
           numberOfLines={3}
         />
 
         <View style={styles.actions}>
           <Button
-            title="Cancel"
+            title={t("common.cancel")}
             variant="outline"
             onPress={() => router.back()}
             style={styles.actionBtn}
           />
           <Button
-            title={isEdit ? "Save Changes" : "Add Medication"}
+            title={
+              isEdit ? t("common.saveChanges") : t("addMedicine.addMedication")
+            }
             onPress={handleSave}
             loading={saving}
             style={styles.actionBtn}

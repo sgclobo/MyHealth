@@ -1,10 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // app/(tabs)/profile.tsx — User Profile screen
-// Shows personal info, DOB, age, sex, and editable fields
+// Shows personal info, DOB, age, sex, editable fields, and language choice
 // ─────────────────────────────────────────────────────────────────────────────
 import { Button } from "@/src/components/common/Button";
 import { DatePickerField } from "@/src/components/common/DatePickerField";
 import { Input } from "@/src/components/common/Input";
+import { LanguageSelector } from "@/src/components/common/LanguageSelector";
 import { LoadingState } from "@/src/components/common/LoadingState";
 import { SelectField } from "@/src/components/common/SelectField";
 import { Colors } from "@/src/constants/colors";
@@ -13,7 +14,8 @@ import { useProfile } from "@/src/hooks/useProfile";
 import type { BiologicalSex, UserProfileInput } from "@/src/types";
 import { calculateAge } from "@/src/utils/healthCalculations";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     KeyboardAvoidingView,
@@ -26,14 +28,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const SEX_OPTIONS: { label: string; value: BiologicalSex }[] = [
-  { label: "Male", value: "male" },
-  { label: "Female", value: "female" },
-  { label: "Other / Prefer not to say", value: "other" },
-];
-
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
-  (v) => ({ label: v, value: v }),
+  (value) => ({ label: value, value }),
 );
 
 const SEX_ICON: Record<BiologicalSex, keyof typeof Ionicons.glyphMap> = {
@@ -44,10 +40,10 @@ const SEX_ICON: Record<BiologicalSex, keyof typeof Ionicons.glyphMap> = {
 
 export default function ProfileScreen() {
   const { profile, loading, save } = useProfile();
+  const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // ── form fields ──────────────────────────────────────────────────────────
   const [name, setName] = useState("");
   const [dob, setDob] = useState(new Date("1990-01-01"));
   const [sex, setSex] = useState<BiologicalSex>("other");
@@ -59,10 +55,18 @@ export default function ProfileScreen() {
   const [doctorName, setDoctorName] = useState("");
   const [notes, setNotes] = useState("");
 
-  // sync form from loaded profile
+  const sexOptions = useMemo(
+    () => [
+      { label: t("profile.male"), value: "male" as BiologicalSex },
+      { label: t("profile.female"), value: "female" as BiologicalSex },
+      { label: t("profile.other"), value: "other" as BiologicalSex },
+    ],
+    [t],
+  );
+
   useEffect(() => {
     if (profile) {
-      setName(profile.name);
+      setName(profile.name ?? "");
       setDob(new Date(profile.date_of_birth));
       setSex(profile.sex);
       setHeightCm(profile.height_cm?.toString() ?? "");
@@ -76,17 +80,19 @@ export default function ProfileScreen() {
   }, [profile]);
 
   const age = profile ? calculateAge(profile.date_of_birth) : null;
+  const sexLabel = t(`profile.${sex}`);
 
   async function handleSave() {
     if (!name.trim()) {
-      Alert.alert("Validation", "Name is required.");
+      Alert.alert(t("common.validationTitle"), t("profile.nameRequired"));
       return;
     }
+
     setSaving(true);
     try {
       const input: UserProfileInput = {
         name: name.trim(),
-        date_of_birth: dob.toISOString().split("T")[0], // YYYY-MM-DD
+        date_of_birth: dob.toISOString().split("T")[0],
         sex,
         height_cm: heightCm.trim() ? Number(heightCm) : null,
         weight_kg: weightKg.trim() ? Number(weightKg) : null,
@@ -99,18 +105,20 @@ export default function ProfileScreen() {
       await save(input);
       setEditing(false);
     } catch {
-      Alert.alert("Error", "Could not save profile. Please try again.");
+      Alert.alert(t("common.error"), t("common.couldNotSave"));
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading) return <LoadingState />;
+  if (loading) {
+    return <LoadingState />;
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView
@@ -118,9 +126,8 @@ export default function ProfileScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* ── Header ────────────────────────────────────────────────── */}
           <View style={styles.header}>
-            <Text style={styles.screenTitle}>Profile</Text>
+            <Text style={styles.screenTitle}>{t("profile.title")}</Text>
             {!editing && (
               <TouchableOpacity
                 style={styles.editBtn}
@@ -131,12 +138,13 @@ export default function ProfileScreen() {
                   size={18}
                   color={Colors.primary}
                 />
-                <Text style={styles.editBtnText}>Edit</Text>
+                <Text style={styles.editBtnText}>
+                  {t("profile.editProfile")}
+                </Text>
               </TouchableOpacity>
             )}
           </View>
 
-          {/* ── Avatar / identity card ───────────────────────────────── */}
           {!editing && (
             <View style={styles.identityCard}>
               <View style={styles.avatar}>
@@ -146,230 +154,232 @@ export default function ProfileScreen() {
                   color={Colors.primary}
                 />
               </View>
-              <View style={{ flex: 1 }}>
+              <View style={styles.flex}>
                 <Text style={styles.profileName}>
-                  {profile?.name ?? "Set up your profile"}
+                  {profile?.name ?? t("profile.completeProfile")}
                 </Text>
                 {age !== null && (
                   <Text style={styles.profileMeta}>
-                    {age} years old ·{" "}
-                    {sex.charAt(0).toUpperCase() + sex.slice(1)}
+                    {age} {t("profile.years")} · {sexLabel}
                   </Text>
                 )}
                 {bloodGroup ? (
                   <Text style={styles.bloodGroup}>
-                    Blood Group: {bloodGroup}
+                    {t("profile.bloodGroup")}: {bloodGroup}
                   </Text>
                 ) : null}
               </View>
             </View>
           )}
 
-          {/* ── Read-only stat row ───────────────────────────────────── */}
           {!editing && profile && (
             <>
-              <SectionTitle label="Personal Details" />
+              <SectionTitle label={t("profile.personalDetails")} />
               <InfoCard>
                 <InfoRow
                   icon="calendar-outline"
-                  label="Date of Birth"
+                  label={t("profile.dateOfBirth")}
                   value={profile.date_of_birth}
                 />
                 <InfoRow
                   icon="hourglass-outline"
-                  label="Age"
-                  value={age !== null ? `${age} years` : "—"}
+                  label={t("profile.age")}
+                  value={age !== null ? `${age} ${t("profile.years")}` : "-"}
                 />
                 <InfoRow
                   icon="body-outline"
-                  label="Sex"
-                  value={sex.charAt(0).toUpperCase() + sex.slice(1)}
+                  label={t("profile.sex")}
+                  value={sexLabel}
                 />
-                {profile.height_cm && (
+                {profile.height_cm ? (
                   <InfoRow
                     icon="resize-outline"
-                    label="Height"
+                    label={t("profile.height")}
                     value={`${profile.height_cm} cm`}
                   />
-                )}
-                {profile.weight_kg && (
+                ) : null}
+                {profile.weight_kg ? (
                   <InfoRow
                     icon="scale-outline"
-                    label="Baseline Weight"
+                    label={t("profile.weight")}
                     value={`${profile.weight_kg} kg`}
                   />
-                )}
+                ) : null}
               </InfoCard>
 
-              {(profile.phone ||
-                profile.emergency_contact ||
-                profile.doctor_name) && (
+              {profile.phone ||
+              profile.emergency_contact ||
+              profile.doctor_name ? (
                 <>
-                  <SectionTitle label="Contacts" />
+                  <SectionTitle label={t("profile.contacts")} />
                   <InfoCard>
-                    {profile.phone && (
+                    {profile.phone ? (
                       <InfoRow
                         icon="call-outline"
-                        label="Phone"
+                        label={t("profile.phone")}
                         value={profile.phone}
                       />
-                    )}
-                    {profile.emergency_contact && (
+                    ) : null}
+                    {profile.emergency_contact ? (
                       <InfoRow
                         icon="alert-circle-outline"
-                        label="Emergency Contact"
+                        label={t("profile.emergencyContact")}
                         value={profile.emergency_contact}
                       />
-                    )}
-                    {profile.doctor_name && (
+                    ) : null}
+                    {profile.doctor_name ? (
                       <InfoRow
                         icon="medkit-outline"
-                        label="Primary Doctor"
+                        label={t("profile.doctorName")}
                         value={profile.doctor_name}
                       />
-                    )}
+                    ) : null}
                   </InfoCard>
                 </>
-              )}
+              ) : null}
 
-              {profile.notes && (
+              {profile.notes ? (
                 <>
-                  <SectionTitle label="Notes" />
+                  <SectionTitle label={t("profile.notesSection")} />
                   <InfoCard>
                     <Text style={styles.notesText}>{profile.notes}</Text>
                   </InfoCard>
                 </>
-              )}
+              ) : null}
 
-              {/* Empty state */}
-              {!profile.date_of_birth && (
+              <SectionTitle label={t("profile.setLanguage")} />
+              <LanguageSelector />
+
+              {!profile.date_of_birth ? (
                 <View style={styles.emptyPrompt}>
                   <Ionicons
                     name="person-add-outline"
                     size={48}
                     color={Colors.textMuted}
                   />
-                  <Text style={styles.emptyTitle}>Complete your profile</Text>
+                  <Text style={styles.emptyTitle}>
+                    {t("profile.completeProfile")}
+                  </Text>
                   <Text style={styles.emptyBody}>
-                    Adding your date of birth and sex enables accurate BMR
-                    calculations tailored to you.
+                    {t("profile.completeProfileBody")}
                   </Text>
                   <Button
-                    title="Set Up Profile"
+                    title={t("profile.setupProfile")}
                     onPress={() => setEditing(true)}
-                    style={{ marginTop: Spacing.base }}
+                    style={styles.setupButton}
                   />
                 </View>
-              )}
+              ) : null}
             </>
           )}
 
-          {/* ── Edit form ────────────────────────────────────────────── */}
-          {editing && (
+          {editing ? (
             <>
-              <SectionTitle label="Personal Details" />
+              <SectionTitle label={t("profile.personalDetails")} />
               <Input
-                label="Full Name *"
+                label={t("profile.name")}
                 value={name}
                 onChangeText={setName}
-                placeholder="e.g. Alex Johnson"
+                placeholder={t("profile.namePlaceholder")}
               />
               <DatePickerField
-                label="Date of Birth"
+                label={t("profile.dateOfBirth")}
                 value={dob}
                 onChange={setDob}
                 mode="date"
               />
               <SelectField
-                label="Biological Sex (used for BMR)"
+                label={t("profile.sex")}
                 value={sex}
-                options={SEX_OPTIONS}
-                onChange={(v) => setSex(v as BiologicalSex)}
+                options={sexOptions}
+                onChange={(value) => setSex(value as BiologicalSex)}
               />
               <View style={styles.row}>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flex}>
                   <Input
-                    label="Height"
+                    label={t("profile.height")}
                     value={heightCm}
                     onChangeText={setHeightCm}
                     keyboardType="decimal-pad"
-                    placeholder="e.g. 175"
+                    placeholder={t("profile.heightPlaceholder")}
                     unit="cm"
                   />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={styles.flex}>
                   <Input
-                    label="Baseline Weight"
+                    label={t("profile.weight")}
                     value={weightKg}
                     onChangeText={setWeightKg}
                     keyboardType="decimal-pad"
-                    placeholder="e.g. 72"
+                    placeholder={t("profile.weightPlaceholder")}
                     unit="kg"
                   />
                 </View>
               </View>
               <SelectField
-                label="Blood Group"
+                label={t("profile.bloodGroup")}
                 value={bloodGroup}
                 options={BLOOD_GROUPS}
                 onChange={setBloodGroup}
-                placeholder="Select blood group"
+                placeholder={t("profile.bloodGroupPlaceholder")}
               />
 
-              <SectionTitle label="Contacts" />
+              <SectionTitle label={t("profile.contacts")} />
               <Input
-                label="Phone Number"
+                label={t("profile.phone")}
                 value={phone}
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
-                placeholder="e.g. +1 555 000 0000"
+                placeholder={t("profile.phonePlaceholder")}
               />
               <Input
-                label="Emergency Contact"
+                label={t("profile.emergencyContact")}
                 value={emergencyContact}
                 onChangeText={setEmergencyContact}
-                placeholder="Name and phone number"
+                placeholder={t("profile.emergencyContactPlaceholder")}
               />
               <Input
-                label="Primary Doctor"
+                label={t("profile.doctorName")}
                 value={doctorName}
                 onChangeText={setDoctorName}
-                placeholder="Dr. Smith"
+                placeholder={t("profile.doctorNamePlaceholder")}
               />
 
-              <SectionTitle label="Notes" />
+              <SectionTitle label={t("profile.notesSection")} />
               <Input
-                label="Notes"
+                label={t("profile.notes")}
                 value={notes}
                 onChangeText={setNotes}
-                placeholder="Medical notes, preferences…"
+                placeholder={t("profile.notesPlaceholder")}
                 multiline
                 numberOfLines={3}
               />
 
+              <SectionTitle label={t("profile.setLanguage")} />
+              <LanguageSelector />
+
               <View style={styles.formActions}>
                 <Button
-                  title="Cancel"
+                  title={t("common.cancel")}
                   variant="outline"
                   onPress={() => setEditing(false)}
-                  style={{ flex: 1 }}
+                  style={styles.flex}
                 />
                 <Button
-                  title="Save Profile"
+                  title={t("profile.saveProfile")}
                   onPress={handleSave}
                   loading={saving}
-                  style={{ flex: 1 }}
+                  style={styles.flex}
                 />
               </View>
             </>
-          )}
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
-// ── Sub-components ────────────────────────────────────────────────────────────
 function SectionTitle({ label }: { label: string }) {
   return <Text style={styles.sectionTitle}>{label}</Text>;
 }
@@ -398,11 +408,10 @@ function InfoRow({
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   safe: { flex: 1, backgroundColor: Colors.background },
   content: { padding: Spacing.base, paddingBottom: 48 },
-
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -428,7 +437,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: Colors.primary,
   },
-
   identityCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -469,7 +477,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     marginTop: 4,
   },
-
   sectionTitle: {
     fontSize: FontSize.sm,
     fontWeight: "700",
@@ -479,7 +486,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.base,
     marginBottom: Spacing.xs,
   },
-
   infoCard: {
     backgroundColor: Colors.surface,
     borderRadius: Radius.lg,
@@ -512,14 +518,12 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: Colors.text,
   },
-
   notesText: {
     fontSize: FontSize.base,
     color: Colors.text,
     lineHeight: 22,
     paddingVertical: Spacing.sm,
   },
-
   emptyPrompt: {
     alignItems: "center",
     paddingVertical: Spacing.xxl,
@@ -537,8 +541,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     maxWidth: 280,
   },
-
-  row: { flexDirection: "row", gap: Spacing.sm },
+  setupButton: {
+    marginTop: Spacing.base,
+  },
+  row: {
+    flexDirection: "row",
+    gap: Spacing.sm,
+  },
   formActions: {
     flexDirection: "row",
     gap: Spacing.sm,

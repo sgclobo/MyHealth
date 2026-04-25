@@ -6,23 +6,25 @@ import { ModalHeader } from "@/src/components/common/ModalHeader";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Radius, Shadow, Spacing } from "@/src/constants/theme";
 import { useLabs } from "@/src/hooks/useLabs";
+import "@/src/i18n";
 import { formatDate } from "@/src/utils/dateUtils";
 import {
-    getCholesterolCategory,
-    getGlucoseCategory,
-    getGlucoseLabel,
-    getHbA1cCategory,
+  getCholesterolCategory,
+  getGlucoseCategory,
+  getGlucoseLabel,
+  getHbA1cCategory,
 } from "@/src/utils/healthCalculations";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 function Row({
@@ -101,28 +103,38 @@ const sectionStyles = StyleSheet.create({
   },
 });
 
-const cholColors: Record<string, string> = {
-  desirable: Colors.success,
-  borderline: Colors.warning,
-  high: Colors.danger,
+type BadgeColorValue =
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral"
+  | "purple";
+
+const cholColors: Record<string, BadgeColorValue> = {
+  desirable: "success",
+  borderline: "warning",
+  high: "danger",
 };
 
-const hba1cColors: Record<string, string> = {
-  normal: Colors.success,
-  prediabetes: Colors.warning,
-  diabetes: Colors.danger,
+const hba1cColors: Record<string, BadgeColorValue> = {
+  normal: "success",
+  prediabetes: "warning",
+  diabetes: "danger",
 };
 
-const glucoseColors: Record<string, string> = {
-  normal: Colors.glucoseNormal,
-  prediabetes: Colors.glucosePreDiabetes,
-  diabetes: Colors.glucoseDiabetes,
+const glucoseColors: Record<string, BadgeColorValue> = {
+  normal: "success",
+  prediabetes: "warning",
+  diabetes: "danger",
 };
 
 export default function LabDetailModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { labs, remove } = useLabs();
+  const { t } = useTranslation();
 
   const item = labs.find((l) => l.id === Number(id)) ?? null;
 
@@ -131,31 +143,29 @@ export default function LabDetailModal() {
   }, [id]);
 
   const handleDelete = useCallback(() => {
-    Alert.alert(
-      "Delete Lab Result",
-      "Remove this lab result? This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            await remove(Number(id));
-            router.back();
-          },
+    Alert.alert(t("labDetail.deleteResult"), t("labDetail.deleteConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.delete"),
+        style: "destructive",
+        onPress: async () => {
+          await remove(Number(id));
+          router.back();
         },
-      ],
-    );
+      },
+    ]);
   }, [id]);
 
   if (!item) {
     return (
       <View style={styles.flex}>
-        <ModalHeader title="Lab Results" />
+        <ModalHeader title={t("labDetail.title")} />
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >
-          <Text style={{ color: Colors.textSecondary }}>Record not found.</Text>
+          <Text style={{ color: Colors.textSecondary }}>
+            {t("labDetail.notFound")}
+          </Text>
         </View>
       </View>
     );
@@ -177,7 +187,7 @@ export default function LabDetailModal() {
 
   return (
     <View style={styles.flex}>
-      <ModalHeader title="Lab Results" right={editBtn} />
+      <ModalHeader title={t("labDetail.title")} right={editBtn} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.dateRow}>
           <Ionicons
@@ -188,8 +198,8 @@ export default function LabDetailModal() {
           <Text style={styles.dateText}>{formatDate(item.test_date)}</Text>
           {item.blood_group && (
             <Badge
-              label={`Blood Group: ${item.blood_group}`}
-              color={Colors.primary}
+              label={`${t("labDetail.bloodGroup")}: ${item.blood_group}`}
+              color="primary"
               size="sm"
             />
           )}
@@ -199,9 +209,9 @@ export default function LabDetailModal() {
           item.hdl ||
           item.ldl ||
           item.triglycerides) && (
-          <Section title="Lipid Panel">
+          <Section title={t("labDetail.lipidPanel")}>
             <Row
-              label="Total Cholesterol"
+              label={t("labDetail.totalCholesterol")}
               value={item.total_cholesterol}
               unit="mg/dL"
               badge={
@@ -211,8 +221,8 @@ export default function LabDetailModal() {
                       cholCat === "desirable"
                         ? "Desirable"
                         : cholCat === "borderline"
-                          ? "Borderline"
-                          : "High"
+                        ? "Borderline"
+                        : "High"
                     }
                     color={cholColors[cholCat]}
                     size="sm"
@@ -220,10 +230,10 @@ export default function LabDetailModal() {
                 ) : undefined
               }
             />
-            <Row label="HDL" value={item.hdl} unit="mg/dL" />
-            <Row label="LDL" value={item.ldl} unit="mg/dL" />
+            <Row label={t("labDetail.hdl")} value={item.hdl} unit="mg/dL" />
+            <Row label={t("labDetail.ldl")} value={item.ldl} unit="mg/dL" />
             <Row
-              label="Triglycerides"
+              label={t("labDetail.triglycerides")}
               value={item.triglycerides}
               unit="mg/dL"
             />
@@ -231,9 +241,9 @@ export default function LabDetailModal() {
         )}
 
         {(item.hba1c || item.fasting_glucose) && (
-          <Section title="Blood Sugar">
+          <Section title={t("labDetail.glucose")}>
             <Row
-              label="HbA1c"
+              label={t("labDetail.hba1c")}
               value={item.hba1c}
               unit="%"
               badge={
@@ -243,8 +253,8 @@ export default function LabDetailModal() {
                       hba1cCat === "normal"
                         ? "Normal"
                         : hba1cCat === "prediabetes"
-                          ? "Pre-diabetes"
-                          : "Diabetes"
+                        ? "Pre-diabetes"
+                        : "Diabetes"
                     }
                     color={hba1cColors[hba1cCat]}
                     size="sm"
@@ -253,7 +263,7 @@ export default function LabDetailModal() {
               }
             />
             <Row
-              label="Fasting Glucose"
+              label={t("labDetail.fastingGlucose")}
               value={item.fasting_glucose}
               unit="mg/dL"
               badge={
@@ -270,21 +280,29 @@ export default function LabDetailModal() {
         )}
 
         {(item.creatinine || item.uric_acid) && (
-          <Section title="Kidney & Other">
-            <Row label="Creatinine" value={item.creatinine} unit="mg/dL" />
-            <Row label="Uric Acid" value={item.uric_acid} unit="mg/dL" />
+          <Section title={t("labDetail.kidney")}>
+            <Row
+              label={t("labDetail.creatinine")}
+              value={item.creatinine}
+              unit="mg/dL"
+            />
+            <Row
+              label={t("labDetail.uricAcid")}
+              value={item.uric_acid}
+              unit="mg/dL"
+            />
           </Section>
         )}
 
         {item.notes && (
-          <Section title="Notes">
+          <Section title={t("common.notes")}>
             <Text style={styles.notesText}>{item.notes}</Text>
           </Section>
         )}
 
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
           <Ionicons name="trash-outline" size={16} color={Colors.danger} />
-          <Text style={styles.deleteText}>Delete Result</Text>
+          <Text style={styles.deleteText}>{t("labDetail.deleteResult")}</Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

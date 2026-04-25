@@ -6,10 +6,12 @@ import { ModalHeader } from "@/src/components/common/ModalHeader";
 import { Colors } from "@/src/constants/colors";
 import { FontSize, Radius, Shadow, Spacing } from "@/src/constants/theme";
 import { useMedications } from "@/src/hooks/useMedications";
+import "@/src/i18n";
 import { formatDate } from "@/src/utils/dateUtils";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
     Alert,
     ScrollView,
@@ -20,25 +22,19 @@ import {
     View,
 } from "react-native";
 
-const ROUTE_LABELS: Record<string, string> = {
-  oral: "Oral",
-  topical: "Topical",
-  injectable: "Injectable",
-  inhaled: "Inhaled",
-  sublingual: "Sublingual",
-  other: "Other",
-};
+type BadgeColorValue =
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral"
+  | "purple";
 
-const TYPE_LABELS: Record<string, string> = {
-  chronic: "Chronic",
-  lifetime: "Lifetime",
-  occasional: "Occasional",
-};
-
-const TYPE_COLORS: Record<string, string> = {
-  chronic: Colors.primary,
-  lifetime: Colors.accent,
-  occasional: Colors.secondary,
+const TYPE_COLORS: Record<string, BadgeColorValue> = {
+  chronic: "primary",
+  lifetime: "purple",
+  occasional: "success",
 };
 
 function Row({
@@ -111,7 +107,23 @@ const sectionStyles = StyleSheet.create({
 export default function MedicineDetailModal() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { t } = useTranslation();
   const { medications, update, remove } = useMedications();
+
+  const ROUTE_LABELS: Record<string, string> = {
+    oral: t("addMedicine.routeOral"),
+    topical: t("addMedicine.routeTopical"),
+    injectable: t("addMedicine.routeInjectable"),
+    inhaled: t("addMedicine.routeInhaled"),
+    sublingual: t("addMedicine.routeSublingual"),
+    other: t("addMedicine.routeOther"),
+  };
+
+  const TYPE_LABELS: Record<string, string> = {
+    chronic: t("addMedicine.typeChronic"),
+    lifetime: t("addMedicine.typeLifetime"),
+    occasional: t("addMedicine.typeOccasional"),
+  };
 
   const item = medications.find((m) => m.id === Number(id)) ?? null;
 
@@ -126,31 +138,35 @@ export default function MedicineDetailModal() {
 
   const handleStop = useCallback(() => {
     if (!item) return;
-    Alert.alert("Stop Medication", `Mark "${item.name}" as stopped?`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Stop",
-        style: "destructive",
-        onPress: async () => {
-          await update(item.id, {
-            ...item,
-            is_active: 0,
-            end_date: new Date().toISOString(),
-          });
-          router.back();
+    Alert.alert(
+      t("medicineDetail.stopMedication"),
+      `${t("medicineDetail.stopConfirm").replace("?", "")} "${item.name}"?`,
+      [
+        { text: t("common.cancel"), style: "cancel" },
+        {
+          text: t("common.confirm"),
+          style: "destructive",
+          onPress: async () => {
+            await update(item.id, {
+              ...item,
+              is_active: 0,
+              end_date: new Date().toISOString(),
+            });
+            router.back();
+          },
         },
-      },
-    ]);
+      ],
+    );
   }, [item]);
 
   const handleDelete = useCallback(() => {
     Alert.alert(
-      "Delete Medication",
-      "Permanently remove this medication record?",
+      t("medicineDetail.deleteMedicine"),
+      t("medicineDetail.deleteConfirm"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("common.delete"),
           style: "destructive",
           onPress: async () => {
             await remove(Number(id));
@@ -164,11 +180,13 @@ export default function MedicineDetailModal() {
   if (!item) {
     return (
       <View style={styles.flex}>
-        <ModalHeader title="Medication" />
+        <ModalHeader title={t("medicineDetail.title")} />
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
         >
-          <Text style={{ color: Colors.textSecondary }}>Record not found.</Text>
+          <Text style={{ color: Colors.textSecondary }}>
+            {t("medicineDetail.notFound")}
+          </Text>
         </View>
       </View>
     );
@@ -182,7 +200,7 @@ export default function MedicineDetailModal() {
 
   return (
     <View style={styles.flex}>
-      <ModalHeader title="Medication" right={editBtn} />
+      <ModalHeader title={t("medicineDetail.title")} right={editBtn} />
       <ScrollView contentContainerStyle={styles.content}>
         {/* Name & type header */}
         <View style={styles.nameCard}>
@@ -190,18 +208,24 @@ export default function MedicineDetailModal() {
           <View style={styles.badgeRow}>
             <Badge
               label={TYPE_LABELS[item.medication_type] ?? item.medication_type}
-              color={TYPE_COLORS[item.medication_type] ?? Colors.primary}
+              color={TYPE_COLORS[item.medication_type] ?? "primary"}
             />
             <Badge
-              label={item.is_active ? "Active" : "Stopped"}
-              color={item.is_active ? Colors.success : Colors.textTertiary}
+              label={
+                item.is_active
+                  ? t("medicineDetail.activeLabel")
+                  : t("common.no")
+              }
+              color={item.is_active ? "success" : "neutral"}
             />
           </View>
         </View>
 
         {/* Active toggle */}
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleLabel}>Active</Text>
+          <Text style={styles.toggleLabel}>
+            {t("medicineDetail.activeLabel")}
+          </Text>
           <Switch
             value={!!item.is_active}
             onValueChange={handleToggleActive}
@@ -210,28 +234,40 @@ export default function MedicineDetailModal() {
           />
         </View>
 
-        <Section title="Dosage">
-          <Row label="Dose" value={item.dose} />
-          <Row label="Frequency" value={item.frequency} />
-          <Row label="Route" value={ROUTE_LABELS[item.route] ?? item.route} />
+        <Section title={t("medicineDetail.dosageSection")}>
+          <Row label={t("medicineDetail.dose")} value={item.dose} />
+          <Row label={t("medicineDetail.frequency")} value={item.frequency} />
+          <Row
+            label={t("medicineDetail.route")}
+            value={ROUTE_LABELS[item.route] ?? item.route}
+          />
         </Section>
 
         {(item.reason || item.prescribing_doctor) && (
-          <Section title="Prescription">
-            <Row label="Indication / Reason" value={item.reason} />
-            <Row label="Prescribing Doctor" value={item.prescribing_doctor} />
+          <Section title={t("medicineDetail.prescriptionSection")}>
+            <Row label={t("medicineDetail.reason")} value={item.reason} />
+            <Row
+              label={t("medicineDetail.doctor")}
+              value={item.prescribing_doctor}
+            />
           </Section>
         )}
 
-        <Section title="Dates">
-          <Row label="Start Date" value={formatDate(item.start_date)} />
+        <Section title={t("medicineDetail.datesSection")}>
+          <Row
+            label={t("medicineDetail.startDate")}
+            value={formatDate(item.start_date)}
+          />
           {item.end_date && (
-            <Row label="End / Stop Date" value={formatDate(item.end_date)} />
+            <Row
+              label={t("medicineDetail.endDate")}
+              value={formatDate(item.end_date)}
+            />
           )}
         </Section>
 
         {item.notes && (
-          <Section title="Notes">
+          <Section title={t("common.notes")}>
             <Text style={styles.notesText}>{item.notes}</Text>
           </Section>
         )}
@@ -245,13 +281,15 @@ export default function MedicineDetailModal() {
               color={Colors.warning}
             />
             <Text style={[styles.actionText, { color: Colors.warning }]}>
-              Mark as Stopped
+              {t("medicineDetail.markAsStopped")}
             </Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity style={styles.deleteBtn} onPress={handleDelete}>
           <Ionicons name="trash-outline" size={16} color={Colors.danger} />
-          <Text style={styles.deleteText}>Delete Medication</Text>
+          <Text style={styles.deleteText}>
+            {t("medicineDetail.deleteMedicine")}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </View>

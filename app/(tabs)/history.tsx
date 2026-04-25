@@ -19,6 +19,7 @@ import { useEvents } from "@/src/hooks/useEvents";
 import { useHistory } from "@/src/hooks/useHistory";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
     RefreshControl,
     ScrollView,
@@ -30,6 +31,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function HistoryScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(0); // 0=Events 1=History 2=Allergies 3=Procedures
   const [deleteTarget, setDeleteTarget] = useState<{
     type: string;
@@ -89,18 +91,27 @@ export default function HistoryScreen() {
     <SafeAreaView style={styles.safeArea} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text style={styles.screenTitle}>History</Text>
+          <Text style={styles.screenTitle}>{t("history.title")}</Text>
           <View style={styles.badges}>
-            <Badge label={`${events.length} events`} color="danger" size="sm" />
             <Badge
-              label={`${allergies.length} allergies`}
+              label={`${events.length} ${t("history.events").toLowerCase()}`}
+              color="danger"
+              size="sm"
+            />
+            <Badge
+              label={`${allergies.length} ${t("history.allergies").toLowerCase()}`}
               color="warning"
               size="sm"
             />
           </View>
         </View>
         <SegmentedControl
-          options={["Events", "Conditions", "Allergies", "Procedures"]}
+          options={[
+            t("history.events"),
+            t("history.medicalHistory"),
+            t("history.allergies"),
+            t("history.procedures"),
+          ]}
           selectedIndex={activeTab}
           onChange={setActiveTab}
         />
@@ -122,8 +133,8 @@ export default function HistoryScreen() {
           (events.length === 0 ? (
             <EmptyState
               icon="warning-outline"
-              title="No health events logged"
-              description="Track symptoms, disturbances, and health episodes here"
+              title={t("history.noEvents")}
+              description={t("history.noEventsDesc")}
             />
           ) : (
             events.map((event) => (
@@ -148,8 +159,8 @@ export default function HistoryScreen() {
           (history.length === 0 ? (
             <EmptyState
               icon="document-text-outline"
-              title="No medical conditions"
-              description="Add chronic conditions, diagnoses, and ongoing issues"
+              title={t("history.noHistory")}
+              description={t("history.noHistoryDesc")}
             />
           ) : (
             history.map((item) => (
@@ -168,8 +179,8 @@ export default function HistoryScreen() {
           (allergies.length === 0 ? (
             <EmptyState
               icon="alert-circle-outline"
-              title="No allergies recorded"
-              description="Add drug, food, and environmental allergies"
+              title={t("history.noAllergies")}
+              description={t("history.noAllergiesDesc")}
             />
           ) : (
             allergies.map((allergy) => (
@@ -188,8 +199,8 @@ export default function HistoryScreen() {
           (procedures.length === 0 ? (
             <EmptyState
               icon="cut-outline"
-              title="No procedures recorded"
-              description="Add surgeries, procedures, and medical interventions"
+              title={t("history.noProcedures")}
+              description={t("history.noProceduresDesc")}
             />
           ) : (
             procedures.map((proc) => (
@@ -213,9 +224,9 @@ export default function HistoryScreen() {
 
       <ConfirmDialog
         visible={deleteTarget !== null}
-        title="Delete Entry"
-        message="Are you sure you want to delete this record? This cannot be undone."
-        confirmLabel="Delete"
+        title={t("common.deleteConfirmTitle")}
+        message={t("common.deleteConfirmMessage")}
+        confirmLabel={t("common.delete")}
         destructive
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
